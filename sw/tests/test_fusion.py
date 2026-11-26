@@ -3,13 +3,10 @@ from math import inf
 
 import numpy as np
 import pytest
-import torch
 
-from sw.analytical import Network, Traffic
-from sw.capture import INPUT_SHAPE
+from sw.analytical import Traffic
 from sw.fusion import (BLOCKS, DW, FUSED, PW, Job, activation_words, build, find_block, make_job, pack,
                        param_words, weight_words, write)
-from sw.quantize import run_float, run_int, to_int8
 from sw.reference import QLayer, accumulate
 
 
@@ -31,17 +28,6 @@ def read_hex(path):
     """DRAM address and words of an image file."""
     address, *words = path.read_text().split()
     return int(address[1:], 16), np.array([int(word, 16) for word in words], np.uint64)
-
-
-@pytest.fixture(scope="module")
-def model(quantized):
-    """The test model as the fusion pass sees it: the network, its integer layers by name, and
-    the int8 output of every layer for one random image."""
-    layers, params, qparams, qlayers = quantized
-    stem = layers[0].name
-    torch.manual_seed(0)
-    x = to_int8(run_float(layers[:1], params, torch.randn(INPUT_SHAPE))[stem][0], *qparams[stem])
-    return Network(layers), dict(zip((l.name for l in layers[1:]), qlayers)), run_int(layers, qlayers, x)
 
 
 @pytest.fixture(scope="module")

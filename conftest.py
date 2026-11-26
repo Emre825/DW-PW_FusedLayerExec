@@ -1,10 +1,12 @@
+"""Fixtures shared by the software tests (sw/tests) and the RTL tests (tb)."""
 import pytest
 import torch
 import torch.nn as nn
 import torchvision
 
+from sw.analytical import Network
 from sw.capture import INPUT_SHAPE, fold_bn, layer_table, trace
-from sw.quantize import calibrate, parameters, quantize
+from sw.quantize import calibrate, parameters, quantize, run_float, run_int, to_int8
 
 
 @pytest.fixture(scope="session")
@@ -35,6 +37,17 @@ def quantized(traced):
     torch.manual_seed(0)
     qparams = calibrate(layers, params, torch.randn(4, *INPUT_SHAPE[1:]))
     return layers, params, qparams, quantize(layers, params, qparams)
+
+
+@pytest.fixture(scope="session")
+def model(quantized):
+    """The test model as the fusion pass sees it: the network, its integer layers by name, and
+    the int8 output of every layer for one random image."""
+    layers, params, qparams, qlayers = quantized
+    stem = layers[0].name
+    torch.manual_seed(0)
+    x = to_int8(run_float(layers[:1], params, torch.randn(INPUT_SHAPE))[stem][0], *qparams[stem])
+    return Network(layers), dict(zip((l.name for l in layers[1:]), qlayers)), run_int(layers, qlayers, x)
 
 
 @pytest.fixture(scope="session")
