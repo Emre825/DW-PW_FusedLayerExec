@@ -12,7 +12,7 @@
 // A pass is one tile followed by the pixels that use it, so a pass of n pixels takes n + 8
 // cycles. The next pass may follow at once, and idle cycles may come anywhere.
 //
-// Output: the eight finished sums of a pixel, from its last pass, LATENCY cycles after the pixel
+// Output: the eight finished sums of a pixel, from its last pass, 16 cycles after the pixel
 // word: output channel j as int32 in bits 32j+31..32j of out_sums.
 //
 // Timing. A pixel word that arrives in cycle t reaches row k in cycle t + k (skew) and column j

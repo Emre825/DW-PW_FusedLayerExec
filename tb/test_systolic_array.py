@@ -52,8 +52,8 @@ def words(layer: QLayer, x: np.ndarray, gaps: float = 0.0, seed: int = 0) -> lis
     return cycles
 
 async def run(dut, cycles: list[tuple]) -> list[tuple[int, list[int]]]:
-    """Apply one input per cycle and return the cycle and the eight sums of every output."""
-    Clock(dut.clk, 10, unit="ns").start()
+    """After a reset, apply one input per cycle and return the cycle and the eight sums of every
+    output. The test has started the clock."""
     dut.rst.value = 1
     await ClockCycles(dut.clk, 3)
     outputs = []
@@ -89,12 +89,14 @@ def random_layer(rng, cin, cout, h, w):
 @cocotb.test()
 async def one_pass(dut):
     """Eight input and eight output channels: each pass is both the first and the last of its group."""
+    Clock(dut.clk, 10, unit="ns").start()
     await check(dut, *random_layer(np.random.default_rng(0), 8, 8, 2, PIXELS))
 
 @cocotb.test()
 async def back_to_back_passes(dut):
     """The early project layer's channels, 144 -> 24: 18 passes for each of 3 output groups, every
     pass right after the previous one, with no idle cycle. A pass of 56 pixels then takes 64 cycles."""
+    Clock(dut.clk, 10, unit="ns").start()
     layer, x = random_layer(np.random.default_rng(1), 144, 24, 1, PIXELS)
     assert len(words(layer, x)) == 3 * 18 * (PIXELS + 8)
     await check(dut, layer, x)
@@ -103,6 +105,7 @@ async def back_to_back_passes(dut):
 async def short_passes(dut):
     """Rows of 7 pixels (the late block's width) and of 1 pixel: the next tile is written while
     the previous pass is still in the array."""
+    Clock(dut.clk, 10, unit="ns").start()
     rng = np.random.default_rng(2)
     await check(dut, *random_layer(rng, 32, 16, 3, 7))
     await check(dut, *random_layer(rng, 32, 16, 4, 1))
@@ -110,12 +113,14 @@ async def short_passes(dut):
 @cocotb.test()
 async def random_gaps(dut):
     """Idle cycles at random between any two words, weight words included."""
+    Clock(dut.clk, 10, unit="ns").start()
     await check(dut, *random_layer(np.random.default_rng(3), 144, 24, 1, PIXELS), gaps=0.3)
 
 @cocotb.test()
 async def extreme_values(dut):
     """The largest sums of both signs over 144 input channels: activations -128 and 127, weights
     -127 and 127, so a pass adds up to 8 x 128 x 127 = 130,048 in either direction."""
+    Clock(dut.clk, 10, unit="ns").start()
     weight = np.full((16, 144), 127, np.int8)
     weight[1::2] = -127                    # odd output channels: -127
     weight[8:, ::2] *= -1                  # second output group: signs alternate by input channel
@@ -127,6 +132,7 @@ async def extreme_values(dut):
 @cocotb.test()
 async def real_layer(dut):
     """Two rows of the test model's early project layer, 144 -> 24 channels at 56 x 56."""
+    Clock(dut.clk, 10, unit="ns").start()
     data = np.load(os.environ["LAYER"])
     await check(dut, pointwise(data["weight"]), data["x"])
 
