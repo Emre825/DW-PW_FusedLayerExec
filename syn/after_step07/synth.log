@@ -1,0 +1,1580 @@
+INFO: [Common 17-3922] A valid Vivado Design Suite BASIC license has been detected. Your current license is active and will expire on 15-nov-2027.
+#-----------------------------------------------------------
+# Vivado v2026.1 (64-bit)
+# SW Build 6511674 on Tue Jun 16 11:02:23 MDT 2026
+# IP Build 6504888 on Tue Jun 09 09:05:25 MDT 2026
+# SharedData Build 6501428 on Mon Jun 08 17:34:18 MDT 2026
+# Start of session at: Sun Dec 20 17:36:51 2026
+# Process ID         : 9232
+# Current directory  : C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec
+# Command line       : vivado.exe -mode batch -nojournal -log syn/after_step07/synth.log -source syn/synth.tcl -tclargs syn/after_step07
+# Log file           : C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/syn/after_step07/synth.log
+# Journal file       : 
+# Running On         : EMRE-PC
+# Platform           : Windows 11
+# Operating System   : 26300
+# Processor Detail   : Intel(R) Core(TM) Ultra 7 155H
+# CPU Frequency      : 2995 MHz
+# CPU Physical cores : 16
+# CPU Logical cores  : 22
+# Host memory        : 33799 MB
+# Swap memory        : 2660 MB
+# Total Virtual      : 36459 MB
+# Available Virtual  : 10226 MB
+#-----------------------------------------------------------
+source syn/synth.tcl
+# set out [lindex $argv 0]
+# set here [file dirname [info script]]
+# read_verilog -sv [glob [file join $here .. rtl *.sv]]
+read_verilog: Time (s): cpu = 00:00:13 ; elapsed = 00:00:10 . Memory (MB): peak = 590.113 ; gain = 271.195
+# read_xdc -mode out_of_context [file join $here clock.xdc]
+# synth_design -top accelerator -part xc7z020clg400-1 -mode out_of_context
+Command: synth_design -top accelerator -part xc7z020clg400-1 -mode out_of_context
+Starting synth_design
+Attempting to get a license for feature 'Vivado_Synthesis' and/or device 'xc7z020'
+INFO: [Common 17-349] Got license for feature 'Vivado_Synthesis' and/or device 'xc7z020'
+INFO: [Device 21-403] Loading part xc7z020clg400-1
+INFO: [Designutils 20-5008] Incremental synthesis strategy default
+INFO: [Synth 8-7079] Multithreading enabled for synth_design using a maximum of 2 processes.
+INFO: [Synth 8-7078] Launching helper process for spawning children vivado processes
+INFO: [Synth 8-7075] Helper process launched with PID 14124
+---------------------------------------------------------------------------------
+Starting RTL Elaboration : Time (s): cpu = 00:00:05 ; elapsed = 00:00:06 . Memory (MB): peak = 1392.480 ; gain = 575.461
+---------------------------------------------------------------------------------
+INFO: [Synth 8-6157] synthesizing module 'accelerator' [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/accelerator.sv:17]
+INFO: [Synth 8-6157] synthesizing module 'ram' [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/ram.sv:4]
+	Parameter WIDTH bound to: 32'sb00000000000000000000000001000000 
+	Parameter DEPTH bound to: 32'sb00000000000000000001000000000000 
+INFO: [Synth 8-6155] done synthesizing module 'ram' (0#1) [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/ram.sv:4]
+INFO: [Synth 8-6157] synthesizing module 'controller' [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/controller.sv:32]
+	Parameter PIXELS bound to: 32'sb00000000000000000000000000111000 
+	Parameter WEIGHT_WORDS bound to: 32'sb00000000000000001001011000000000 
+	Parameter ROW_WORDS bound to: 32'sb00000000000000000000010000000000 
+	Parameter SKIP_WORDS bound to: 32'sb00000000000000000000000010101000 
+	Parameter PARAM_ROWS bound to: 32'sb00000000000000000000000001111000 
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/controller.sv:145]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/controller.sv:179]
+INFO: [Synth 8-6157] synthesizing module 'dram_writer' [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/dram_writer.sv:11]
+	Parameter WORDS bound to: 32'sb00000000000000000000010000000000 
+INFO: [Synth 8-6155] done synthesizing module 'dram_writer' (0#1) [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/dram_writer.sv:11]
+INFO: [Synth 8-6155] done synthesizing module 'controller' (0#1) [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/controller.sv:32]
+INFO: [Synth 8-6157] synthesizing module 'ram__parameterized0' [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/ram.sv:4]
+	Parameter WIDTH bound to: 32'sb00000000000000000000000001000000 
+	Parameter DEPTH bound to: 32'sb00000000000000000000010000000000 
+INFO: [Synth 8-6155] done synthesizing module 'ram__parameterized0' (0#1) [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/ram.sv:4]
+INFO: [Synth 8-6157] synthesizing module 'delay' [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+	Parameter WIDTH bound to: 32'sb00000000000000000000000000001010 
+	Parameter CYCLES bound to: 32'sb00000000000000000000000000000001 
+INFO: [Synth 8-6155] done synthesizing module 'delay' (0#1) [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+INFO: [Synth 8-6157] synthesizing module 'systolic_array' [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/systolic_array.sv:25]
+	Parameter PIXELS bound to: 32'sb00000000000000000000000000111000 
+INFO: [Synth 8-6157] synthesizing module 'pe' [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/pe.sv:9]
+INFO: [Synth 8-6155] done synthesizing module 'pe' (0#1) [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/pe.sv:9]
+INFO: [Synth 8-6157] synthesizing module 'delay__parameterized0' [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+	Parameter WIDTH bound to: 32'sb00000000000000000000000000001000 
+	Parameter CYCLES bound to: 0 - type: integer 
+INFO: [Synth 8-6155] done synthesizing module 'delay__parameterized0' (0#1) [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+INFO: [Synth 8-6157] synthesizing module 'delay__parameterized1' [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+	Parameter WIDTH bound to: 32'sb00000000000000000000000000001000 
+	Parameter CYCLES bound to: 1 - type: integer 
+INFO: [Synth 8-6155] done synthesizing module 'delay__parameterized1' (0#1) [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+INFO: [Synth 8-6157] synthesizing module 'delay__parameterized2' [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+	Parameter WIDTH bound to: 32'sb00000000000000000000000000001000 
+	Parameter CYCLES bound to: 2 - type: integer 
+INFO: [Synth 8-6155] done synthesizing module 'delay__parameterized2' (0#1) [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+INFO: [Synth 8-6157] synthesizing module 'delay__parameterized3' [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+	Parameter WIDTH bound to: 32'sb00000000000000000000000000001000 
+	Parameter CYCLES bound to: 3 - type: integer 
+INFO: [Synth 8-6155] done synthesizing module 'delay__parameterized3' (0#1) [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+INFO: [Synth 8-6157] synthesizing module 'delay__parameterized4' [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+	Parameter WIDTH bound to: 32'sb00000000000000000000000000001000 
+	Parameter CYCLES bound to: 4 - type: integer 
+INFO: [Synth 8-6155] done synthesizing module 'delay__parameterized4' (0#1) [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+INFO: [Synth 8-6157] synthesizing module 'delay__parameterized5' [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+	Parameter WIDTH bound to: 32'sb00000000000000000000000000001000 
+	Parameter CYCLES bound to: 5 - type: integer 
+INFO: [Synth 8-6155] done synthesizing module 'delay__parameterized5' (0#1) [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+INFO: [Synth 8-6157] synthesizing module 'delay__parameterized6' [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+	Parameter WIDTH bound to: 32'sb00000000000000000000000000001000 
+	Parameter CYCLES bound to: 6 - type: integer 
+INFO: [Synth 8-6155] done synthesizing module 'delay__parameterized6' (0#1) [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+INFO: [Synth 8-6157] synthesizing module 'delay__parameterized7' [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+	Parameter WIDTH bound to: 32'sb00000000000000000000000000001000 
+	Parameter CYCLES bound to: 7 - type: integer 
+INFO: [Synth 8-6155] done synthesizing module 'delay__parameterized7' (0#1) [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+INFO: [Synth 8-6157] synthesizing module 'delay__parameterized8' [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+	Parameter WIDTH bound to: 32'sb00000000000000000000000000100000 
+	Parameter CYCLES bound to: 32'sb00000000000000000000000000000111 
+INFO: [Synth 8-6155] done synthesizing module 'delay__parameterized8' (0#1) [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+INFO: [Synth 8-6157] synthesizing module 'delay__parameterized9' [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+	Parameter WIDTH bound to: 32'sb00000000000000000000000000100000 
+	Parameter CYCLES bound to: 32'sb00000000000000000000000000000110 
+INFO: [Synth 8-6155] done synthesizing module 'delay__parameterized9' (0#1) [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+INFO: [Synth 8-6157] synthesizing module 'delay__parameterized10' [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+	Parameter WIDTH bound to: 32'sb00000000000000000000000000100000 
+	Parameter CYCLES bound to: 32'sb00000000000000000000000000000101 
+INFO: [Synth 8-6155] done synthesizing module 'delay__parameterized10' (0#1) [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+INFO: [Synth 8-6157] synthesizing module 'delay__parameterized11' [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+	Parameter WIDTH bound to: 32'sb00000000000000000000000000100000 
+	Parameter CYCLES bound to: 32'sb00000000000000000000000000000100 
+INFO: [Synth 8-6155] done synthesizing module 'delay__parameterized11' (0#1) [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+INFO: [Synth 8-6157] synthesizing module 'delay__parameterized12' [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+	Parameter WIDTH bound to: 32'sb00000000000000000000000000100000 
+	Parameter CYCLES bound to: 32'sb00000000000000000000000000000011 
+INFO: [Synth 8-6155] done synthesizing module 'delay__parameterized12' (0#1) [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+INFO: [Synth 8-6157] synthesizing module 'delay__parameterized13' [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+	Parameter WIDTH bound to: 32'sb00000000000000000000000000100000 
+	Parameter CYCLES bound to: 32'sb00000000000000000000000000000010 
+INFO: [Synth 8-6155] done synthesizing module 'delay__parameterized13' (0#1) [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+INFO: [Synth 8-6157] synthesizing module 'delay__parameterized14' [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+	Parameter WIDTH bound to: 32'sb00000000000000000000000000100000 
+	Parameter CYCLES bound to: 32'sb00000000000000000000000000000001 
+INFO: [Synth 8-6155] done synthesizing module 'delay__parameterized14' (0#1) [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+INFO: [Synth 8-6157] synthesizing module 'delay__parameterized15' [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+	Parameter WIDTH bound to: 32'sb00000000000000000000000000100000 
+	Parameter CYCLES bound to: 32'sb00000000000000000000000000000000 
+INFO: [Synth 8-6155] done synthesizing module 'delay__parameterized15' (0#1) [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+INFO: [Synth 8-6157] synthesizing module 'delay__parameterized16' [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+	Parameter WIDTH bound to: 32'sb00000000000000000000000001000100 
+	Parameter CYCLES bound to: 32'sb00000000000000000000000000000111 
+INFO: [Synth 8-6155] done synthesizing module 'delay__parameterized16' (0#1) [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+INFO: [Synth 8-6157] synthesizing module 'delay__parameterized17' [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+	Parameter WIDTH bound to: 32'sb00000000000000000000000000001001 
+	Parameter CYCLES bound to: 32'sb00000000000000000000000000001111 
+INFO: [Synth 8-6155] done synthesizing module 'delay__parameterized17' (0#1) [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+INFO: [Synth 8-6157] synthesizing module 'accumulators' [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/accumulators.sv:8]
+	Parameter PIXELS bound to: 32'sb00000000000000000000000000111000 
+INFO: [Synth 8-6155] done synthesizing module 'accumulators' (0#1) [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/accumulators.sv:8]
+INFO: [Synth 8-6155] done synthesizing module 'systolic_array' (0#1) [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/systolic_array.sv:25]
+INFO: [Synth 8-6157] synthesizing module 'postprocess' [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/postprocess.sv:21]
+INFO: [Synth 8-6157] synthesizing module 'delay__parameterized18' [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+	Parameter WIDTH bound to: 32'sb00000000000000000000000000000001 
+	Parameter CYCLES bound to: 32'sb00000000000000000000000000000100 
+INFO: [Synth 8-6155] done synthesizing module 'delay__parameterized18' (0#1) [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/delay.sv:3]
+INFO: [Synth 8-6155] done synthesizing module 'postprocess' (0#1) [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/postprocess.sv:21]
+INFO: [Synth 8-6155] done synthesizing module 'accelerator' (0#1) [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/accelerator.sv:17]
+WARNING: [Synth 8-7129] Port in_params[7][63] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[7][62] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[7][61] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[7][60] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[7][59] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[7][58] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[7][57] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[7][56] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[7][55] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[7][54] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[7][47] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[6][63] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[6][62] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[6][61] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[6][60] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[6][59] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[6][58] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[6][57] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[6][56] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[6][55] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[6][54] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[6][47] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[5][63] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[5][62] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[5][61] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[5][60] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[5][59] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[5][58] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[5][57] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[5][56] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[5][55] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[5][54] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[5][47] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[4][63] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[4][62] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[4][61] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[4][60] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[4][59] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[4][58] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[4][57] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[4][56] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[4][55] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[4][54] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[4][47] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[3][63] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[3][62] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[3][61] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[3][60] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[3][59] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[3][58] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[3][57] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[3][56] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[3][55] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[3][54] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[3][47] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[2][63] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[2][62] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[2][61] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[2][60] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[2][59] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[2][58] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[2][57] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[2][56] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[2][55] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[2][54] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[2][47] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[1][63] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[1][62] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[1][61] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[1][60] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[1][59] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[1][58] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[1][57] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[1][56] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[1][55] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[1][54] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[1][47] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[0][63] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[0][62] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[0][61] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[0][60] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[0][59] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[0][58] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[0][57] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[0][56] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[0][55] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[0][54] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[0][47] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port clk in module delay__parameterized15 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port rst in module delay__parameterized15 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port clk in module delay__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port rst in module delay__parameterized0 is either unconnected or has no load
+---------------------------------------------------------------------------------
+Finished RTL Elaboration : Time (s): cpu = 00:00:07 ; elapsed = 00:00:08 . Memory (MB): peak = 1529.738 ; gain = 712.719
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:07 ; elapsed = 00:00:08 . Memory (MB): peak = 1529.738 ; gain = 712.719
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:07 ; elapsed = 00:00:08 . Memory (MB): peak = 1529.738 ; gain = 712.719
+---------------------------------------------------------------------------------
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.046 . Memory (MB): peak = 1529.738 ; gain = 0.000
+INFO: [Project 1-570] Preparing netlist for logic optimization
+
+Processing XDC Constraints
+Initializing timing engine
+Parsing XDC File [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/syn/clock.xdc]
+Finished Parsing XDC File [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/syn/clock.xdc]
+Completed Processing XDC Constraints
+
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.005 . Memory (MB): peak = 1596.750 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+No Unisim elements were transformed.
+
+Constraint Validation Runtime : Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.125 . Memory (MB): peak = 1598.305 ; gain = 0.000
+---------------------------------------------------------------------------------
+Finished Constraint Validation : Time (s): cpu = 00:00:17 ; elapsed = 00:00:18 . Memory (MB): peak = 1598.305 ; gain = 781.285
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Loading Part and Timing Information
+---------------------------------------------------------------------------------
+Loading part: xc7z020clg400-1
+---------------------------------------------------------------------------------
+Finished Loading Part and Timing Information : Time (s): cpu = 00:00:17 ; elapsed = 00:00:18 . Memory (MB): peak = 1598.305 ; gain = 781.285
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying 'set_property' XDC Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:00:17 ; elapsed = 00:00:18 . Memory (MB): peak = 1598.305 ; gain = 781.285
+---------------------------------------------------------------------------------
+INFO: [Synth 8-802] inferred FSM for state register 'state_reg' in module 'controller'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+                    IDLE |                          0000001 |                              000
+                 WEIGHTS |                          1000000 |                              001
+                  PARAMS |                          0100000 |                              010
+                   INPUT |                          0000100 |                              011
+                    SKIP |                          0010000 |                              100
+                 COMPUTE |                          0001000 |                              101
+                   STORE |                          0000010 |                              110
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'state_reg' using encoding 'one-hot' in module 'controller'
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:17 ; elapsed = 00:00:19 . Memory (MB): peak = 1598.305 ; gain = 781.285
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start RTL Component Statistics 
+---------------------------------------------------------------------------------
+Detailed RTL Component Info : 
++---Adders : 
+	   3 Input   49 Bit       Adders := 8     
+	   2 Input   48 Bit       Adders := 16    
+	   2 Input   32 Bit       Adders := 21    
+	   2 Input   16 Bit       Adders := 4     
+	   2 Input   11 Bit       Adders := 3     
+	   2 Input   10 Bit       Adders := 2     
+	   2 Input    9 Bit       Adders := 2     
+	   2 Input    8 Bit       Adders := 6     
+	   2 Input    6 Bit       Adders := 12    
+	   4 Input    3 Bit       Adders := 1     
+	   2 Input    3 Bit       Adders := 3     
+	   4 Input    2 Bit       Adders := 1     
+	   3 Input    1 Bit       Adders := 1     
++---Registers : 
+	               68 Bit    Registers := 7     
+	               64 Bit    Registers := 14    
+	               48 Bit    Registers := 16    
+	               32 Bit    Registers := 53    
+	               24 Bit    Registers := 8     
+	               16 Bit    Registers := 5     
+	               15 Bit    Registers := 8     
+	               11 Bit    Registers := 2     
+	               10 Bit    Registers := 4     
+	                9 Bit    Registers := 15    
+	                8 Bit    Registers := 179   
+	                6 Bit    Registers := 19    
+	                4 Bit    Registers := 1     
+	                3 Bit    Registers := 3     
+	                2 Bit    Registers := 1     
+	                1 Bit    Registers := 8     
++---Multipliers : 
+	              16x32  Multipliers := 8     
++---RAMs : 
+	             256K Bit	(4096 X 64 bit)          RAMs := 10    
+	              64K Bit	(1024 X 64 bit)          RAMs := 2     
+	              14K Bit	(56 X 256 bit)          RAMs := 1     
+	               7K Bit	(120 X 64 bit)          RAMs := 8     
++---Muxes : 
+	   2 Input   64 Bit        Muxes := 3     
+	   5 Input   32 Bit        Muxes := 1     
+	   7 Input   32 Bit        Muxes := 3     
+	   2 Input   32 Bit        Muxes := 8     
+	   2 Input   24 Bit        Muxes := 8     
+	   5 Input   16 Bit        Muxes := 1     
+	   7 Input   16 Bit        Muxes := 1     
+	   4 Input   10 Bit        Muxes := 2     
+	   2 Input   10 Bit        Muxes := 2     
+	   7 Input    7 Bit        Muxes := 1     
+	   2 Input    7 Bit        Muxes := 2     
+	   2 Input    3 Bit        Muxes := 1     
+	   5 Input    2 Bit        Muxes := 1     
+	   2 Input    1 Bit        Muxes := 12    
+	   7 Input    1 Bit        Muxes := 3     
+---------------------------------------------------------------------------------
+Finished RTL Component Statistics 
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Part Resource Summary
+---------------------------------------------------------------------------------
+Part Resources:
+DSPs: 220 (col length:60)
+BRAMs: 280 (col length: RAMB18 60 RAMB36 30)
+---------------------------------------------------------------------------------
+Finished Part Resource Summary
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Cross Boundary and Area Optimization
+---------------------------------------------------------------------------------
+WARNING: [Synth 8-3936] Found unconnected internal register 'job_reg[cin]' and it is trimmed from '16' to '11' bits. [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/rtl/controller.sv:116]
+DSP Report: Generating DSP n_out_reg, operation Mode is: (A''*B'')'.
+DSP Report: register n_weights1 is absorbed into DSP n_out_reg.
+DSP Report: register n_weights1 is absorbed into DSP n_out_reg.
+DSP Report: register n_in_reg is absorbed into DSP n_out_reg.
+DSP Report: register n_in_reg is absorbed into DSP n_out_reg.
+DSP Report: register n_out_reg is absorbed into DSP n_out_reg.
+DSP Report: operator n_out0 is absorbed into DSP n_out_reg.
+DSP Report: Generating DSP writer/done1, operation Mode is: (C:0xffffffffffff)+(A''*B'')'.
+DSP Report: register n_weights1 is absorbed into DSP writer/done1.
+DSP Report: register n_weights1 is absorbed into DSP writer/done1.
+DSP Report: register n_in_reg is absorbed into DSP writer/done1.
+DSP Report: register n_in_reg is absorbed into DSP writer/done1.
+DSP Report: register n_out_reg is absorbed into DSP writer/done1.
+DSP Report: operator writer/done1 is absorbed into DSP writer/done1.
+DSP Report: operator n_out0 is absorbed into DSP writer/done1.
+DSP Report: Generating DSP n_in_reg, operation Mode is: (A''*B'')'.
+DSP Report: register n_in_reg is absorbed into DSP n_in_reg.
+DSP Report: register n_in_reg is absorbed into DSP n_in_reg.
+DSP Report: register n_in_reg is absorbed into DSP n_in_reg.
+DSP Report: register n_in_reg is absorbed into DSP n_in_reg.
+DSP Report: register n_in_reg is absorbed into DSP n_in_reg.
+DSP Report: operator n_in0 is absorbed into DSP n_in_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP psum_out_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register w_reg is absorbed into DSP psum_out_reg.
+DSP Report: register psum_out_reg is absorbed into DSP psum_out_reg.
+DSP Report: operator psum_out0 is absorbed into DSP psum_out_reg.
+DSP Report: operator product is absorbed into DSP psum_out_reg.
+DSP Report: Generating DSP lanes[0].skip_product_reg, operation Mode is: ((D-A)*B)'.
+DSP Report: register lanes[0].skip_product_reg is absorbed into DSP lanes[0].skip_product_reg.
+DSP Report: register lanes[0].skip_reg is absorbed into DSP lanes[0].skip_product_reg.
+DSP Report: operator lanes[0].skip_product0 is absorbed into DSP lanes[0].skip_product_reg.
+DSP Report: operator lanes[0].skip0 is absorbed into DSP lanes[0].skip_product_reg.
+DSP Report: Generating DSP lanes[0].product0, operation Mode is: A2*B2.
+DSP Report: register lanes[0].product0 is absorbed into DSP lanes[0].product0.
+DSP Report: register lanes[0].product0 is absorbed into DSP lanes[0].product0.
+DSP Report: operator lanes[0].product0 is absorbed into DSP lanes[0].product0.
+DSP Report: operator lanes[0].product0 is absorbed into DSP lanes[0].product0.
+DSP Report: Generating DSP lanes[0].product_reg, operation Mode is: (PCIN>>17)+A2*B2.
+DSP Report: register lanes[0].acc_reg is absorbed into DSP lanes[0].product_reg.
+DSP Report: register lanes[0].product_reg is absorbed into DSP lanes[0].product_reg.
+DSP Report: register lanes[0].product_reg is absorbed into DSP lanes[0].product_reg.
+DSP Report: operator lanes[0].product0 is absorbed into DSP lanes[0].product_reg.
+DSP Report: operator lanes[0].product0 is absorbed into DSP lanes[0].product_reg.
+DSP Report: Generating DSP lanes[1].skip_product_reg, operation Mode is: ((D-A)*B)'.
+DSP Report: register lanes[1].skip_product_reg is absorbed into DSP lanes[1].skip_product_reg.
+DSP Report: register lanes[1].skip_reg is absorbed into DSP lanes[1].skip_product_reg.
+DSP Report: operator lanes[1].skip_product0 is absorbed into DSP lanes[1].skip_product_reg.
+DSP Report: operator lanes[1].skip0 is absorbed into DSP lanes[1].skip_product_reg.
+DSP Report: Generating DSP lanes[1].product0, operation Mode is: A2*B2.
+DSP Report: register lanes[1].product0 is absorbed into DSP lanes[1].product0.
+DSP Report: register lanes[1].product0 is absorbed into DSP lanes[1].product0.
+DSP Report: operator lanes[1].product0 is absorbed into DSP lanes[1].product0.
+DSP Report: operator lanes[1].product0 is absorbed into DSP lanes[1].product0.
+DSP Report: Generating DSP lanes[1].product_reg, operation Mode is: (PCIN>>17)+A2*B2.
+DSP Report: register lanes[1].acc_reg is absorbed into DSP lanes[1].product_reg.
+DSP Report: register lanes[1].product_reg is absorbed into DSP lanes[1].product_reg.
+DSP Report: register lanes[1].product_reg is absorbed into DSP lanes[1].product_reg.
+DSP Report: operator lanes[1].product0 is absorbed into DSP lanes[1].product_reg.
+DSP Report: operator lanes[1].product0 is absorbed into DSP lanes[1].product_reg.
+DSP Report: Generating DSP lanes[2].skip_product_reg, operation Mode is: ((D-A)*B)'.
+DSP Report: register lanes[2].skip_product_reg is absorbed into DSP lanes[2].skip_product_reg.
+DSP Report: register lanes[2].skip_reg is absorbed into DSP lanes[2].skip_product_reg.
+DSP Report: operator lanes[2].skip_product0 is absorbed into DSP lanes[2].skip_product_reg.
+DSP Report: operator lanes[2].skip0 is absorbed into DSP lanes[2].skip_product_reg.
+DSP Report: Generating DSP lanes[2].product0, operation Mode is: A2*B2.
+DSP Report: register lanes[2].product0 is absorbed into DSP lanes[2].product0.
+DSP Report: register lanes[2].product0 is absorbed into DSP lanes[2].product0.
+DSP Report: operator lanes[2].product0 is absorbed into DSP lanes[2].product0.
+DSP Report: operator lanes[2].product0 is absorbed into DSP lanes[2].product0.
+DSP Report: Generating DSP lanes[2].product_reg, operation Mode is: (PCIN>>17)+A2*B2.
+DSP Report: register lanes[2].acc_reg is absorbed into DSP lanes[2].product_reg.
+DSP Report: register lanes[2].product_reg is absorbed into DSP lanes[2].product_reg.
+DSP Report: register lanes[2].product_reg is absorbed into DSP lanes[2].product_reg.
+DSP Report: operator lanes[2].product0 is absorbed into DSP lanes[2].product_reg.
+DSP Report: operator lanes[2].product0 is absorbed into DSP lanes[2].product_reg.
+DSP Report: Generating DSP lanes[3].skip_product_reg, operation Mode is: ((D-A)*B)'.
+DSP Report: register lanes[3].skip_product_reg is absorbed into DSP lanes[3].skip_product_reg.
+DSP Report: register lanes[3].skip_reg is absorbed into DSP lanes[3].skip_product_reg.
+DSP Report: operator lanes[3].skip_product0 is absorbed into DSP lanes[3].skip_product_reg.
+DSP Report: operator lanes[3].skip0 is absorbed into DSP lanes[3].skip_product_reg.
+DSP Report: Generating DSP lanes[3].product0, operation Mode is: A2*B2.
+DSP Report: register lanes[3].product0 is absorbed into DSP lanes[3].product0.
+DSP Report: register lanes[3].product0 is absorbed into DSP lanes[3].product0.
+DSP Report: operator lanes[3].product0 is absorbed into DSP lanes[3].product0.
+DSP Report: operator lanes[3].product0 is absorbed into DSP lanes[3].product0.
+DSP Report: Generating DSP lanes[3].product_reg, operation Mode is: (PCIN>>17)+A2*B2.
+DSP Report: register lanes[3].acc_reg is absorbed into DSP lanes[3].product_reg.
+DSP Report: register lanes[3].product_reg is absorbed into DSP lanes[3].product_reg.
+DSP Report: register lanes[3].product_reg is absorbed into DSP lanes[3].product_reg.
+DSP Report: operator lanes[3].product0 is absorbed into DSP lanes[3].product_reg.
+DSP Report: operator lanes[3].product0 is absorbed into DSP lanes[3].product_reg.
+DSP Report: Generating DSP lanes[4].skip_product_reg, operation Mode is: ((D-A)*B)'.
+DSP Report: register lanes[4].skip_product_reg is absorbed into DSP lanes[4].skip_product_reg.
+DSP Report: register lanes[4].skip_reg is absorbed into DSP lanes[4].skip_product_reg.
+DSP Report: operator lanes[4].skip_product0 is absorbed into DSP lanes[4].skip_product_reg.
+DSP Report: operator lanes[4].skip0 is absorbed into DSP lanes[4].skip_product_reg.
+DSP Report: Generating DSP lanes[4].product0, operation Mode is: A2*B2.
+DSP Report: register lanes[4].product0 is absorbed into DSP lanes[4].product0.
+DSP Report: register lanes[4].product0 is absorbed into DSP lanes[4].product0.
+DSP Report: operator lanes[4].product0 is absorbed into DSP lanes[4].product0.
+DSP Report: operator lanes[4].product0 is absorbed into DSP lanes[4].product0.
+DSP Report: Generating DSP lanes[4].product_reg, operation Mode is: (PCIN>>17)+A2*B2.
+DSP Report: register lanes[4].acc_reg is absorbed into DSP lanes[4].product_reg.
+DSP Report: register lanes[4].product_reg is absorbed into DSP lanes[4].product_reg.
+DSP Report: register lanes[4].product_reg is absorbed into DSP lanes[4].product_reg.
+DSP Report: operator lanes[4].product0 is absorbed into DSP lanes[4].product_reg.
+DSP Report: operator lanes[4].product0 is absorbed into DSP lanes[4].product_reg.
+DSP Report: Generating DSP lanes[5].skip_product_reg, operation Mode is: ((D-A)*B)'.
+DSP Report: register lanes[5].skip_product_reg is absorbed into DSP lanes[5].skip_product_reg.
+DSP Report: register lanes[5].skip_reg is absorbed into DSP lanes[5].skip_product_reg.
+DSP Report: operator lanes[5].skip_product0 is absorbed into DSP lanes[5].skip_product_reg.
+DSP Report: operator lanes[5].skip0 is absorbed into DSP lanes[5].skip_product_reg.
+DSP Report: Generating DSP lanes[5].product0, operation Mode is: A2*B2.
+DSP Report: register lanes[5].product0 is absorbed into DSP lanes[5].product0.
+DSP Report: register lanes[5].product0 is absorbed into DSP lanes[5].product0.
+DSP Report: operator lanes[5].product0 is absorbed into DSP lanes[5].product0.
+DSP Report: operator lanes[5].product0 is absorbed into DSP lanes[5].product0.
+DSP Report: Generating DSP lanes[5].product_reg, operation Mode is: (PCIN>>17)+A2*B2.
+DSP Report: register lanes[5].acc_reg is absorbed into DSP lanes[5].product_reg.
+DSP Report: register lanes[5].product_reg is absorbed into DSP lanes[5].product_reg.
+DSP Report: register lanes[5].product_reg is absorbed into DSP lanes[5].product_reg.
+DSP Report: operator lanes[5].product0 is absorbed into DSP lanes[5].product_reg.
+DSP Report: operator lanes[5].product0 is absorbed into DSP lanes[5].product_reg.
+DSP Report: Generating DSP lanes[6].skip_product_reg, operation Mode is: ((D-A)*B)'.
+DSP Report: register lanes[6].skip_product_reg is absorbed into DSP lanes[6].skip_product_reg.
+DSP Report: register lanes[6].skip_reg is absorbed into DSP lanes[6].skip_product_reg.
+DSP Report: operator lanes[6].skip_product0 is absorbed into DSP lanes[6].skip_product_reg.
+DSP Report: operator lanes[6].skip0 is absorbed into DSP lanes[6].skip_product_reg.
+DSP Report: Generating DSP lanes[6].product0, operation Mode is: A2*B2.
+DSP Report: register lanes[6].product0 is absorbed into DSP lanes[6].product0.
+DSP Report: register lanes[6].product0 is absorbed into DSP lanes[6].product0.
+DSP Report: operator lanes[6].product0 is absorbed into DSP lanes[6].product0.
+DSP Report: operator lanes[6].product0 is absorbed into DSP lanes[6].product0.
+DSP Report: Generating DSP lanes[6].product_reg, operation Mode is: (PCIN>>17)+A2*B2.
+DSP Report: register lanes[6].acc_reg is absorbed into DSP lanes[6].product_reg.
+DSP Report: register lanes[6].product_reg is absorbed into DSP lanes[6].product_reg.
+DSP Report: register lanes[6].product_reg is absorbed into DSP lanes[6].product_reg.
+DSP Report: operator lanes[6].product0 is absorbed into DSP lanes[6].product_reg.
+DSP Report: operator lanes[6].product0 is absorbed into DSP lanes[6].product_reg.
+DSP Report: Generating DSP lanes[7].skip_product_reg, operation Mode is: ((D-A)*B)'.
+DSP Report: register lanes[7].skip_product_reg is absorbed into DSP lanes[7].skip_product_reg.
+DSP Report: register lanes[7].skip_reg is absorbed into DSP lanes[7].skip_product_reg.
+DSP Report: operator lanes[7].skip_product0 is absorbed into DSP lanes[7].skip_product_reg.
+DSP Report: operator lanes[7].skip0 is absorbed into DSP lanes[7].skip_product_reg.
+DSP Report: Generating DSP lanes[7].product0, operation Mode is: A2*B2.
+DSP Report: register lanes[7].product0 is absorbed into DSP lanes[7].product0.
+DSP Report: register lanes[7].product0 is absorbed into DSP lanes[7].product0.
+DSP Report: operator lanes[7].product0 is absorbed into DSP lanes[7].product0.
+DSP Report: operator lanes[7].product0 is absorbed into DSP lanes[7].product0.
+DSP Report: Generating DSP lanes[7].product_reg, operation Mode is: (PCIN>>17)+A2*B2.
+DSP Report: register lanes[7].acc_reg is absorbed into DSP lanes[7].product_reg.
+DSP Report: register lanes[7].product_reg is absorbed into DSP lanes[7].product_reg.
+DSP Report: register lanes[7].product_reg is absorbed into DSP lanes[7].product_reg.
+DSP Report: operator lanes[7].product0 is absorbed into DSP lanes[7].product_reg.
+DSP Report: operator lanes[7].product0 is absorbed into DSP lanes[7].product_reg.
+WARNING: [Synth 8-7129] Port in_params[7][63] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[7][62] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[7][61] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[7][60] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[7][59] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[7][58] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[7][57] in module postprocess is either unconnected or has no load
+WARNING: [Synth 8-7129] Port in_params[7][56] in module postprocess is either unconnected or has no load
+INFO: [Common 17-14] Message 'Synth 8-7129' appears 100 times and further instances of the messages will be disabled. Use the Tcl command set_msg_config to change the current settings.
+WARNING: [Synth 8-3332] Sequential element (lanes[0].product_reg[47]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[0].product_reg[46]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[0].product_reg[45]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[0].product_reg[44]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[0].product_reg[43]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[0].product_reg[42]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[0].product_reg[41]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[0].product_reg[40]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[0].product_reg[39]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[0].product_reg[38]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[0].product_reg[37]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[0].product_reg[36]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[0].product_reg[35]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[0].product_reg[34]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[0].product_reg[33]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[0].product_reg[32]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[0].product_reg[31]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[0].product_reg[30]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[0].product_reg[29]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[0].product_reg[28]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[0].product_reg[27]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[0].product_reg[26]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[0].product_reg[25]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[0].product_reg[24]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[0].product_reg[23]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[0].product_reg[22]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[0].product_reg[21]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[0].product_reg[20]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[0].product_reg[19]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[0].product_reg[18]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[0].product_reg[17]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[1].product_reg[47]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[1].product_reg[46]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[1].product_reg[45]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[1].product_reg[44]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[1].product_reg[43]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[1].product_reg[42]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[1].product_reg[41]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[1].product_reg[40]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[1].product_reg[39]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[1].product_reg[38]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[1].product_reg[37]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[1].product_reg[36]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[1].product_reg[35]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[1].product_reg[34]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[1].product_reg[33]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[1].product_reg[32]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[1].product_reg[31]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[1].product_reg[30]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[1].product_reg[29]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[1].product_reg[28]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[1].product_reg[27]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[1].product_reg[26]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[1].product_reg[25]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[1].product_reg[24]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[1].product_reg[23]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[1].product_reg[22]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[1].product_reg[21]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[1].product_reg[20]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[1].product_reg[19]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[1].product_reg[18]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[1].product_reg[17]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[2].product_reg[47]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[2].product_reg[46]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[2].product_reg[45]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[2].product_reg[44]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[2].product_reg[43]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[2].product_reg[42]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[2].product_reg[41]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[2].product_reg[40]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[2].product_reg[39]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[2].product_reg[38]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[2].product_reg[37]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[2].product_reg[36]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[2].product_reg[35]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[2].product_reg[34]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[2].product_reg[33]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[2].product_reg[32]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[2].product_reg[31]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[2].product_reg[30]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[2].product_reg[29]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[2].product_reg[28]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[2].product_reg[27]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[2].product_reg[26]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[2].product_reg[25]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[2].product_reg[24]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[2].product_reg[23]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[2].product_reg[22]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[2].product_reg[21]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[2].product_reg[20]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[2].product_reg[19]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[2].product_reg[18]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[2].product_reg[17]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[3].product_reg[47]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[3].product_reg[46]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[3].product_reg[45]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[3].product_reg[44]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[3].product_reg[43]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[3].product_reg[42]) is unused and will be removed from module postprocess.
+WARNING: [Synth 8-3332] Sequential element (lanes[3].product_reg[41]) is unused and will be removed from module postprocess.
+INFO: [Common 17-14] Message 'Synth 8-3332' appears 100 times and further instances of the messages will be disabled. Use the Tcl command set_msg_config to change the current settings.
+---------------------------------------------------------------------------------
+Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:00:38 ; elapsed = 00:00:40 . Memory (MB): peak = 1748.918 ; gain = 931.898
+---------------------------------------------------------------------------------
+ Sort Area is  psum_out_reg_10 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_11 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_12 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_13 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_14 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_15 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_16 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_17 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_18 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_19 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_1a : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_1b : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_1c : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_1d : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_1e : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_1f : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_20 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_21 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_22 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_23 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_24 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_25 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_26 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_27 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_28 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_29 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_2a : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_2b : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_2c : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_2d : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_2e : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_2f : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_30 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_31 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_32 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_33 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_34 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_35 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_36 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_37 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_38 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_39 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_3a : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_3b : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_3c : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_3d : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_3e : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_3f : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_40 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_41 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_42 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_43 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_44 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_45 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_5 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_7 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_8 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_9 : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_a : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_b : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_c : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_d : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_e : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  psum_out_reg_f : 0 0 : 606 606 : Used 1 time 100
+ Sort Area is  lanes[0].product0_46 : 0 0 : 2793 5415 : Used 1 time 0
+ Sort Area is  lanes[0].product0_46 : 0 1 : 2622 5415 : Used 1 time 0
+ Sort Area is  lanes[1].product0_4b : 0 0 : 2793 5415 : Used 1 time 0
+ Sort Area is  lanes[1].product0_4b : 0 1 : 2622 5415 : Used 1 time 0
+ Sort Area is  lanes[2].product0_4d : 0 0 : 2793 5415 : Used 1 time 0
+ Sort Area is  lanes[2].product0_4d : 0 1 : 2622 5415 : Used 1 time 0
+ Sort Area is  lanes[3].product0_4f : 0 0 : 2793 5415 : Used 1 time 0
+ Sort Area is  lanes[3].product0_4f : 0 1 : 2622 5415 : Used 1 time 0
+ Sort Area is  lanes[4].product0_51 : 0 0 : 2793 5415 : Used 1 time 0
+ Sort Area is  lanes[4].product0_51 : 0 1 : 2622 5415 : Used 1 time 0
+ Sort Area is  lanes[5].product0_53 : 0 0 : 2793 5415 : Used 1 time 0
+ Sort Area is  lanes[5].product0_53 : 0 1 : 2622 5415 : Used 1 time 0
+ Sort Area is  lanes[6].product0_55 : 0 0 : 2793 5415 : Used 1 time 0
+ Sort Area is  lanes[6].product0_55 : 0 1 : 2622 5415 : Used 1 time 0
+ Sort Area is  lanes[7].product0_57 : 0 0 : 2793 5415 : Used 1 time 0
+ Sort Area is  lanes[7].product0_57 : 0 1 : 2622 5415 : Used 1 time 0
+ Sort Area is  lanes[0].skip_product_reg_49 : 0 0 : 1045 1045 : Used 1 time 0
+ Sort Area is  lanes[1].skip_product_reg_4c : 0 0 : 1045 1045 : Used 1 time 0
+ Sort Area is  lanes[2].skip_product_reg_4e : 0 0 : 1045 1045 : Used 1 time 0
+ Sort Area is  lanes[3].skip_product_reg_50 : 0 0 : 1045 1045 : Used 1 time 0
+ Sort Area is  lanes[4].skip_product_reg_52 : 0 0 : 1045 1045 : Used 1 time 0
+ Sort Area is  lanes[5].skip_product_reg_54 : 0 0 : 1045 1045 : Used 1 time 0
+ Sort Area is  lanes[6].skip_product_reg_56 : 0 0 : 1045 1045 : Used 1 time 0
+ Sort Area is  lanes[7].skip_product_reg_58 : 0 0 : 1045 1045 : Used 1 time 0
+ Sort Area is  writer/done1_2 : 0 0 : 972 972 : Used 1 time 0
+ Sort Area is  n_in_reg_4 : 0 0 : 942 942 : Used 1 time 0
+ Sort Area is  n_out_reg_0 : 0 0 : 942 942 : Used 1 time 0
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+
+Block RAM: Preliminary Mapping Report (see note below)
++------------+-------------------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+|Module Name | RTL Object              | PORT A (Depth x Width) | W | R | PORT B (Depth x Width) | W | R | Ports driving FF | RAMB18 | RAMB36 | 
++------------+-------------------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+|accelerator | weights[0].bank/mem_reg | 4 K x 64(READ_FIRST)   | W |   | 4 K x 64(WRITE_FIRST)  |   | R | Port A and B     | 1      | 7      | 
+|accelerator | weights[1].bank/mem_reg | 4 K x 64(READ_FIRST)   | W |   | 4 K x 64(WRITE_FIRST)  |   | R | Port A and B     | 1      | 7      | 
+|accelerator | weights[2].bank/mem_reg | 4 K x 64(READ_FIRST)   | W |   | 4 K x 64(WRITE_FIRST)  |   | R | Port A and B     | 1      | 7      | 
+|accelerator | weights[3].bank/mem_reg | 4 K x 64(READ_FIRST)   | W |   | 4 K x 64(WRITE_FIRST)  |   | R | Port A and B     | 1      | 7      | 
+|accelerator | weights[4].bank/mem_reg | 4 K x 64(READ_FIRST)   | W |   | 4 K x 64(WRITE_FIRST)  |   | R | Port A and B     | 1      | 7      | 
+|accelerator | weights[5].bank/mem_reg | 4 K x 64(READ_FIRST)   | W |   | 4 K x 64(WRITE_FIRST)  |   | R | Port A and B     | 1      | 7      | 
+|accelerator | weights[6].bank/mem_reg | 4 K x 64(READ_FIRST)   | W |   | 4 K x 64(WRITE_FIRST)  |   | R | Port A and B     | 1      | 7      | 
+|accelerator | weights[7].bank/mem_reg | 4 K x 64(READ_FIRST)   | W |   | 4 K x 64(WRITE_FIRST)  |   | R | Port A and B     | 1      | 7      | 
+|accelerator | weights[8].bank/mem_reg | 4 K x 64(READ_FIRST)   | W |   | 4 K x 64(WRITE_FIRST)  |   | R | Port A and B     | 1      | 7      | 
+|accelerator | weights[9].bank/mem_reg | 4 K x 64(READ_FIRST)   | W |   | 4 K x 64(WRITE_FIRST)  |   | R | Port A and B     | 1      | 7      | 
+|accelerator | inputs/mem_reg          | 1 K x 64(READ_FIRST)   | W |   | 1 K x 64(WRITE_FIRST)  |   | R | Port A and B     | 0      | 2      | 
+|accelerator | outputs/mem_reg         | 1 K x 64(READ_FIRST)   | W |   | 1 K x 64(WRITE_FIRST)  |   | R | Port A and B     | 0      | 2      | 
++------------+-------------------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+
+Note: The table above is a preliminary report that shows the Block RAMs at the current stage of the synthesis flow. Some Block RAMs may be reimplemented as non Block RAM primitives later in the synthesis flow. Multiple instantiated Block RAMs are reported only once. 
+
+Distributed RAM: Preliminary Mapping Report (see note below)
++------------+----------------------------+-----------+----------------------+-----------------+
+|Module Name | RTL Object                 | Inference | Size (Depth x Width) | Primitives      | 
++------------+----------------------------+-----------+----------------------+-----------------+
+|accelerator | array/accumulators/mem_reg | Implied   | 64 x 256             | RAM64X1S x 256  | 
+|accelerator | param_lanes[7].mem_reg     | Implied   | 128 x 64             | RAM64M x 44     | 
+|accelerator | param_lanes[6].mem_reg     | Implied   | 128 x 64             | RAM64M x 44     | 
+|accelerator | param_lanes[5].mem_reg     | Implied   | 128 x 64             | RAM64M x 44     | 
+|accelerator | param_lanes[4].mem_reg     | Implied   | 128 x 64             | RAM64M x 44     | 
+|accelerator | param_lanes[3].mem_reg     | Implied   | 128 x 64             | RAM64M x 44     | 
+|accelerator | param_lanes[2].mem_reg     | Implied   | 128 x 64             | RAM64M x 44     | 
+|accelerator | param_lanes[1].mem_reg     | Implied   | 128 x 64             | RAM64M x 44     | 
+|accelerator | param_lanes[0].mem_reg     | Implied   | 128 x 64             | RAM64M x 44     | 
+|accelerator | skip_mem_reg               | Implied   | 256 x 64             | RAM64M x 66     | 
++------------+----------------------------+-----------+----------------------+-----------------+
+
+Note: The table above is a preliminary report that shows the Distributed RAMs at the current stage of the synthesis flow. Some Distributed RAMs may be reimplemented as non Distributed RAM primitives later in the synthesis flow. Multiple instantiated RAMs are reported only once.
+
+DSP: Preliminary Mapping Report (see note below. The ' indicates corresponding REG is set)
++------------+-------------------------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|Module Name | DSP Mapping                   | A Size | B Size | C Size | D Size | P Size | AREG | BREG | CREG | DREG | ADREG | MREG | PREG | 
++------------+-------------------------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|controller  | (A''*B'')'                    | 16     | 8      | -      | -      | 16     | 2    | 2    | -    | -    | -     | 1    | 0    | 
+|controller  | (C:0xffffffffffff)+(A''*B'')' | 16     | 8      | 11     | -      | 11     | 2    | 2    | 0    | -    | -     | 1    | 0    | 
+|controller  | (A''*B'')'                    | 16     | 8      | -      | -      | 16     | 2    | 2    | -    | -    | -     | 1    | 0    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A*B2)'                     | 8      | 8      | 32     | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|postprocess | ((D-A)*B)'                    | 8      | 16     | -      | 8      | 25     | 0    | 0    | -    | 0    | 1     | 1    | 0    | 
+|postprocess | A2*B2                         | 18     | 16     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 0    | 
+|postprocess | (PCIN>>17)+A2*B2              | 16     | 15     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 1    | 
+|postprocess | ((D-A)*B)'                    | 8      | 16     | -      | 8      | 25     | 0    | 0    | -    | 0    | 1     | 1    | 0    | 
+|postprocess | A2*B2                         | 18     | 16     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 0    | 
+|postprocess | (PCIN>>17)+A2*B2              | 16     | 15     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 1    | 
+|postprocess | ((D-A)*B)'                    | 8      | 16     | -      | 8      | 25     | 0    | 0    | -    | 0    | 1     | 1    | 0    | 
+|postprocess | A2*B2                         | 18     | 16     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 0    | 
+|postprocess | (PCIN>>17)+A2*B2              | 16     | 15     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 1    | 
+|postprocess | ((D-A)*B)'                    | 8      | 16     | -      | 8      | 25     | 0    | 0    | -    | 0    | 1     | 1    | 0    | 
+|postprocess | A2*B2                         | 18     | 16     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 0    | 
+|postprocess | (PCIN>>17)+A2*B2              | 16     | 15     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 1    | 
+|postprocess | ((D-A)*B)'                    | 8      | 16     | -      | 8      | 25     | 0    | 0    | -    | 0    | 1     | 1    | 0    | 
+|postprocess | A2*B2                         | 18     | 16     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 0    | 
+|postprocess | (PCIN>>17)+A2*B2              | 16     | 15     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 1    | 
+|postprocess | ((D-A)*B)'                    | 8      | 16     | -      | 8      | 25     | 0    | 0    | -    | 0    | 1     | 1    | 0    | 
+|postprocess | A2*B2                         | 18     | 16     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 0    | 
+|postprocess | (PCIN>>17)+A2*B2              | 16     | 15     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 1    | 
+|postprocess | ((D-A)*B)'                    | 8      | 16     | -      | 8      | 25     | 0    | 0    | -    | 0    | 1     | 1    | 0    | 
+|postprocess | A2*B2                         | 18     | 16     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 0    | 
+|postprocess | (PCIN>>17)+A2*B2              | 16     | 15     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 1    | 
+|postprocess | ((D-A)*B)'                    | 8      | 16     | -      | 8      | 25     | 0    | 0    | -    | 0    | 1     | 1    | 0    | 
+|postprocess | A2*B2                         | 18     | 16     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 0    | 
+|postprocess | (PCIN>>17)+A2*B2              | 16     | 15     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 1    | 
++------------+-------------------------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+
+Note: The table above is a preliminary report that shows the DSPs inferred at the current stage of the synthesis flow. Some DSP may be reimplemented as non DSP primitives later in the synthesis flow. Multiple instantiated DSPs are reported only once.
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying XDC Timing Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Applying XDC Timing Constraints : Time (s): cpu = 00:00:48 ; elapsed = 00:00:51 . Memory (MB): peak = 1848.387 ; gain = 1031.367
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Timing Optimization
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Timing Optimization : Time (s): cpu = 00:00:52 ; elapsed = 00:00:55 . Memory (MB): peak = 1929.121 ; gain = 1112.102
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+
+Block RAM: Final Mapping Report
++------------+-------------------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+|Module Name | RTL Object              | PORT A (Depth x Width) | W | R | PORT B (Depth x Width) | W | R | Ports driving FF | RAMB18 | RAMB36 | 
++------------+-------------------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+|accelerator | weights[0].bank/mem_reg | 4 K x 64(READ_FIRST)   | W |   | 4 K x 64(WRITE_FIRST)  |   | R | Port A and B     | 1      | 7      | 
+|accelerator | weights[1].bank/mem_reg | 4 K x 64(READ_FIRST)   | W |   | 4 K x 64(WRITE_FIRST)  |   | R | Port A and B     | 1      | 7      | 
+|accelerator | weights[2].bank/mem_reg | 4 K x 64(READ_FIRST)   | W |   | 4 K x 64(WRITE_FIRST)  |   | R | Port A and B     | 1      | 7      | 
+|accelerator | weights[3].bank/mem_reg | 4 K x 64(READ_FIRST)   | W |   | 4 K x 64(WRITE_FIRST)  |   | R | Port A and B     | 1      | 7      | 
+|accelerator | weights[4].bank/mem_reg | 4 K x 64(READ_FIRST)   | W |   | 4 K x 64(WRITE_FIRST)  |   | R | Port A and B     | 1      | 7      | 
+|accelerator | weights[5].bank/mem_reg | 4 K x 64(READ_FIRST)   | W |   | 4 K x 64(WRITE_FIRST)  |   | R | Port A and B     | 1      | 7      | 
+|accelerator | weights[6].bank/mem_reg | 4 K x 64(READ_FIRST)   | W |   | 4 K x 64(WRITE_FIRST)  |   | R | Port A and B     | 1      | 7      | 
+|accelerator | weights[7].bank/mem_reg | 4 K x 64(READ_FIRST)   | W |   | 4 K x 64(WRITE_FIRST)  |   | R | Port A and B     | 1      | 7      | 
+|accelerator | weights[8].bank/mem_reg | 4 K x 64(READ_FIRST)   | W |   | 4 K x 64(WRITE_FIRST)  |   | R | Port A and B     | 1      | 7      | 
+|accelerator | weights[9].bank/mem_reg | 4 K x 64(READ_FIRST)   | W |   | 4 K x 64(WRITE_FIRST)  |   | R | Port A and B     | 1      | 7      | 
+|accelerator | inputs/mem_reg          | 1 K x 64(READ_FIRST)   | W |   | 1 K x 64(WRITE_FIRST)  |   | R | Port A and B     | 0      | 2      | 
+|accelerator | outputs/mem_reg         | 1 K x 64(READ_FIRST)   | W |   | 1 K x 64(WRITE_FIRST)  |   | R | Port A and B     | 0      | 2      | 
++------------+-------------------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+
+
+Distributed RAM: Final Mapping Report
++------------+----------------------------+-----------+----------------------+-----------------+
+|Module Name | RTL Object                 | Inference | Size (Depth x Width) | Primitives      | 
++------------+----------------------------+-----------+----------------------+-----------------+
+|accelerator | array/accumulators/mem_reg | Implied   | 64 x 256             | RAM64X1S x 256  | 
+|accelerator | param_lanes[7].mem_reg     | Implied   | 128 x 64             | RAM64M x 44     | 
+|accelerator | param_lanes[6].mem_reg     | Implied   | 128 x 64             | RAM64M x 44     | 
+|accelerator | param_lanes[5].mem_reg     | Implied   | 128 x 64             | RAM64M x 44     | 
+|accelerator | param_lanes[4].mem_reg     | Implied   | 128 x 64             | RAM64M x 44     | 
+|accelerator | param_lanes[3].mem_reg     | Implied   | 128 x 64             | RAM64M x 44     | 
+|accelerator | param_lanes[2].mem_reg     | Implied   | 128 x 64             | RAM64M x 44     | 
+|accelerator | param_lanes[1].mem_reg     | Implied   | 128 x 64             | RAM64M x 44     | 
+|accelerator | param_lanes[0].mem_reg     | Implied   | 128 x 64             | RAM64M x 44     | 
+|accelerator | skip_mem_reg               | Implied   | 256 x 64             | RAM64M x 66     | 
++------------+----------------------------+-----------+----------------------+-----------------+
+
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Technology Mapping
+---------------------------------------------------------------------------------
+INFO: [Synth 8-7052] The timing for the instance weights[0].bank/mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[0].bank/mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[0].bank/mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[0].bank/mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[0].bank/mem_reg_4 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[0].bank/mem_reg_5 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[0].bank/mem_reg_6 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[0].bank/mem_reg_7 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[1].bank/mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[1].bank/mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[1].bank/mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[1].bank/mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[1].bank/mem_reg_4 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[1].bank/mem_reg_5 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[1].bank/mem_reg_6 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[1].bank/mem_reg_7 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[2].bank/mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[2].bank/mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[2].bank/mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[2].bank/mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[2].bank/mem_reg_4 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[2].bank/mem_reg_5 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[2].bank/mem_reg_6 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[2].bank/mem_reg_7 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[3].bank/mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[3].bank/mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[3].bank/mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[3].bank/mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[3].bank/mem_reg_4 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[3].bank/mem_reg_5 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[3].bank/mem_reg_6 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[3].bank/mem_reg_7 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[4].bank/mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[4].bank/mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[4].bank/mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[4].bank/mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[4].bank/mem_reg_4 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[4].bank/mem_reg_5 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[4].bank/mem_reg_6 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[4].bank/mem_reg_7 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[5].bank/mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[5].bank/mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[5].bank/mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[5].bank/mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[5].bank/mem_reg_4 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[5].bank/mem_reg_5 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[5].bank/mem_reg_6 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[5].bank/mem_reg_7 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[6].bank/mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[6].bank/mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[6].bank/mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[6].bank/mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[6].bank/mem_reg_4 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[6].bank/mem_reg_5 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[6].bank/mem_reg_6 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[6].bank/mem_reg_7 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[7].bank/mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[7].bank/mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[7].bank/mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[7].bank/mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[7].bank/mem_reg_4 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[7].bank/mem_reg_5 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[7].bank/mem_reg_6 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[7].bank/mem_reg_7 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[8].bank/mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[8].bank/mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[8].bank/mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[8].bank/mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[8].bank/mem_reg_4 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[8].bank/mem_reg_5 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[8].bank/mem_reg_6 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[8].bank/mem_reg_7 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[9].bank/mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[9].bank/mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[9].bank/mem_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[9].bank/mem_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[9].bank/mem_reg_4 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[9].bank/mem_reg_5 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[9].bank/mem_reg_6 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance weights[9].bank/mem_reg_7 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance inputs/mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance inputs/mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance outputs/mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance outputs/mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+---------------------------------------------------------------------------------
+Finished Technology Mapping : Time (s): cpu = 00:00:56 ; elapsed = 00:00:58 . Memory (MB): peak = 1958.219 ; gain = 1141.199
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished IO Insertion : Time (s): cpu = 00:01:00 ; elapsed = 00:01:03 . Memory (MB): peak = 2167.766 ; gain = 1350.746
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Instances
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Instances : Time (s): cpu = 00:01:00 ; elapsed = 00:01:03 . Memory (MB): peak = 2167.766 ; gain = 1350.746
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Rebuilding User Hierarchy
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Rebuilding User Hierarchy : Time (s): cpu = 00:01:02 ; elapsed = 00:01:04 . Memory (MB): peak = 2167.766 ; gain = 1350.746
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Ports
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Ports : Time (s): cpu = 00:01:02 ; elapsed = 00:01:04 . Memory (MB): peak = 2167.766 ; gain = 1350.746
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:01:02 ; elapsed = 00:01:05 . Memory (MB): peak = 2187.301 ; gain = 1370.281
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Nets
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Nets : Time (s): cpu = 00:01:02 ; elapsed = 00:01:05 . Memory (MB): peak = 2187.301 ; gain = 1370.281
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+
+Static Shift Register Report:
++------------+-------------------------------------------------+--------+-------+--------------+--------------------+-------------------+--------+---------+
+|Module Name | RTL Name                                        | Length | Width | Reset Signal | Pull out first Reg | Pull out last Reg | SRL16E | SRLC32E | 
++------------+-------------------------------------------------+--------+-------+--------------+--------------------+-------------------+--------+---------+
+|accelerator | controller/job_reg[win][15]                     | 3      | 31    | NO           | NO                 | YES               | 31     | 0       | 
+|accelerator | array/columns[0].deskew/stages.stage_reg[6][31] | 7      | 32    | NO           | NO                 | YES               | 32     | 0       | 
+|accelerator | array/columns[1].deskew/stages.stage_reg[5][31] | 6      | 32    | NO           | NO                 | YES               | 32     | 0       | 
+|accelerator | array/columns[2].deskew/stages.stage_reg[4][31] | 5      | 32    | NO           | NO                 | YES               | 32     | 0       | 
+|accelerator | array/columns[3].deskew/stages.stage_reg[3][31] | 4      | 32    | NO           | NO                 | YES               | 32     | 0       | 
+|accelerator | array/columns[4].deskew/stages.stage_reg[2][31] | 3      | 32    | NO           | NO                 | YES               | 32     | 0       | 
+|accelerator | array/rows[4].skew/stages.stage_reg[2][7]       | 3      | 8     | NO           | NO                 | YES               | 8      | 0       | 
+|accelerator | array/rows[5].skew/stages.stage_reg[3][7]       | 4      | 8     | NO           | NO                 | YES               | 8      | 0       | 
+|accelerator | array/rows[6].skew/stages.stage_reg[4][7]       | 5      | 8     | NO           | NO                 | YES               | 8      | 0       | 
+|accelerator | array/rows[7].skew/stages.stage_reg[5][7]       | 6      | 8     | NO           | NO                 | YES               | 8      | 0       | 
+|accelerator | array/controls/stages.stage_reg[14][8]          | 15     | 1     | YES          | NO                 | YES               | 1      | 0       | 
+|accelerator | array/controls/stages.stage_reg[14][7]          | 16     | 8     | YES          | NO                 | YES               | 8      | 0       | 
+|accelerator | array/weight_wait/stages.stage_reg[6][67]       | 7      | 68    | YES          | NO                 | YES               | 68     | 0       | 
+|accelerator | post/valid/stages.stage_reg[3][0]               | 4      | 1     | YES          | NO                 | YES               | 1      | 0       | 
++------------+-------------------------------------------------+--------+-------+--------------+--------------------+-------------------+--------+---------+
+
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Writing Synthesis Report
+---------------------------------------------------------------------------------
+
+DSP Final Report (the ' indicates corresponding REG is set)
++------------+-------------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|Module Name | DSP Mapping       | A Size | B Size | C Size | D Size | P Size | AREG | BREG | CREG | DREG | ADREG | MREG | PREG | 
++------------+-------------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|pe          | (C+A*B')'         | 30     | 18     | 0      | -      | 32     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A'*B')'        | 30     | 18     | 0      | -      | 32     | 1    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 0      | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 0      | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 0      | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 0      | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 0      | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 0      | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A'*B')'        | 30     | 18     | 48     | -      | 32     | 1    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|pe          | (C+A''*B')'       | 30     | 18     | 48     | -      | 32     | 2    | 1    | 0    | -    | -     | 0    | 1    | 
+|controller  | ((A''*B'')')'     | 16     | 8      | -      | -      | 16     | 2    | 2    | -    | -    | -     | 1    | 1    | 
+|controller  | ((A''*B'')')'     | 16     | 8      | -      | -      | 16     | 2    | 2    | -    | -    | -     | 1    | 1    | 
+|controller  | C+(A''*B'')'      | 16     | 8      | 48     | -      | 11     | 2    | 2    | 0    | -    | -     | 1    | 0    | 
+|postprocess | ((D-A')'*B'')'    | 30     | 15     | -      | 25     | 24     | 1    | 2    | -    | 0    | 1     | 0    | 1    | 
+|postprocess | A'*B'             | 17     | 15     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 0    | 
+|postprocess | (PCIN>>17+A'*B')' | 15     | 18     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 1    | 
+|postprocess | ((D-A')'*B'')'    | 30     | 15     | -      | 25     | 24     | 1    | 2    | -    | 0    | 1     | 0    | 1    | 
+|postprocess | A'*B'             | 17     | 15     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 0    | 
+|postprocess | (PCIN>>17+A'*B')' | 15     | 18     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 1    | 
+|postprocess | ((D-A')'*B'')'    | 30     | 15     | -      | 25     | 24     | 1    | 2    | -    | 0    | 1     | 0    | 1    | 
+|postprocess | A'*B'             | 17     | 15     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 0    | 
+|postprocess | (PCIN>>17+A'*B')' | 15     | 18     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 1    | 
+|postprocess | ((D-A')'*B'')'    | 30     | 15     | -      | 25     | 24     | 1    | 2    | -    | 0    | 1     | 0    | 1    | 
+|postprocess | A'*B'             | 17     | 15     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 0    | 
+|postprocess | (PCIN>>17+A'*B')' | 15     | 18     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 1    | 
+|postprocess | ((D-A')'*B'')'    | 30     | 15     | -      | 25     | 24     | 1    | 2    | -    | 0    | 1     | 0    | 1    | 
+|postprocess | A'*B'             | 17     | 15     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 0    | 
+|postprocess | (PCIN>>17+A'*B')' | 15     | 18     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 1    | 
+|postprocess | ((D-A')'*B'')'    | 30     | 15     | -      | 25     | 24     | 1    | 2    | -    | 0    | 1     | 0    | 1    | 
+|postprocess | A'*B'             | 17     | 15     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 0    | 
+|postprocess | (PCIN>>17+A'*B')' | 15     | 18     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 1    | 
+|postprocess | ((D-A')'*B'')'    | 30     | 15     | -      | 25     | 24     | 1    | 2    | -    | 0    | 1     | 0    | 1    | 
+|postprocess | A'*B'             | 17     | 15     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 0    | 
+|postprocess | (PCIN>>17+A'*B')' | 15     | 18     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 1    | 
+|postprocess | ((D-A')'*B'')'    | 30     | 15     | -      | 25     | 24     | 1    | 2    | -    | 0    | 1     | 0    | 1    | 
+|postprocess | A'*B'             | 17     | 15     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 0    | 
+|postprocess | (PCIN>>17+A'*B')' | 15     | 18     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 1    | 
++------------+-------------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+
+
+Report BlackBoxes: 
++-+--------------+----------+
+| |BlackBox name |Instances |
++-+--------------+----------+
++-+--------------+----------+
+
+Report Cell Usage: 
++------+---------+------+
+|      |Cell     |Count |
++------+---------+------+
+|1     |CARRY4   |   619|
+|2     |DSP48E1  |    91|
+|10    |LUT1     |    71|
+|11    |LUT2     |  1395|
+|12    |LUT3     |   770|
+|13    |LUT4     |   682|
+|14    |LUT5     |  1202|
+|15    |LUT6     |  2023|
+|16    |RAM64M   |   351|
+|17    |RAM64X1D |     3|
+|18    |RAM64X1S |   256|
+|19    |RAMB18E1 |    10|
+|20    |RAMB36E1 |    74|
+|22    |SRL16E   |   301|
+|23    |FDRE     |  2885|
+|24    |FDSE     |    57|
++------+---------+------+
+---------------------------------------------------------------------------------
+Finished Writing Synthesis Report : Time (s): cpu = 00:01:02 ; elapsed = 00:01:05 . Memory (MB): peak = 2187.301 ; gain = 1370.281
+---------------------------------------------------------------------------------
+Synthesis finished with 0 errors, 0 critical warnings and 345 warnings.
+Synthesis Optimization Runtime : Time (s): cpu = 00:00:52 ; elapsed = 00:01:02 . Memory (MB): peak = 2187.301 ; gain = 1301.715
+Synthesis Optimization Complete : Time (s): cpu = 00:01:02 ; elapsed = 00:01:05 . Memory (MB): peak = 2187.301 ; gain = 1370.281
+INFO: [Project 1-571] Translating synthesized netlist
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.095 . Memory (MB): peak = 2196.406 ; gain = 0.000
+INFO: [Netlist 29-17] Analyzing 1404 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 1 CPU seconds
+INFO: [Project 1-570] Preparing netlist for logic optimization
+Parsing XDC File [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/syn/clock.xdc]
+Finished Parsing XDC File [C:/Users/et029394/Desktop/DNN Accelerator Project/DW-PW_FusedLayerExec/syn/clock.xdc]
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.008 . Memory (MB): peak = 2201.086 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 610 instances were transformed.
+  RAM64M => RAM64M (RAMD64E(x4)): 351 instances
+  RAM64X1D => RAM64X1D (RAMD64E(x2)): 3 instances
+  RAM64X1S => RAM64X1S (RAMS64E): 256 instances
+
+Synth Design complete | Checksum: c525f3db
+INFO: [Common 17-83] Releasing license: Vivado_Synthesis
+163 Infos, 201 Warnings, 0 Critical Warnings and 0 Errors encountered.
+synth_design completed successfully
+synth_design: Time (s): cpu = 00:01:10 ; elapsed = 00:01:16 . Memory (MB): peak = 2201.113 ; gain = 1611.000
+# report_utilization -file [file join $out utilization.rpt]
+# report_utilization -hierarchical -file [file join $out utilization_hier.rpt]
+# report_timing_summary -max_paths 10 -file [file join $out timing.rpt]
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: min_max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 2 CPUs
+WARNING: [Timing 38-242] The property HD.CLK_SRC of clock port "clk" is not set. In out-of-context mode, this prevents timing estimation for clock delay/skew
+Resolution: Set the HD.CLK_SRC property of the out-of-context port to the location of the clock buffer instance in the top-level design
+report_timing_summary: Time (s): cpu = 00:00:15 ; elapsed = 00:00:12 . Memory (MB): peak = 2201.113 ; gain = 0.000
+INFO: [Common 17-206] Exiting Vivado at Sun Dec 20 17:38:33 2026...

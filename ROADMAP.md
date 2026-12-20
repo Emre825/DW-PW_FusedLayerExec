@@ -34,6 +34,7 @@ The main workload is MobileNetV2 and the target device is a Xilinx Zynq-7020 (XC
 ## Decisions made
 
 - **Repository layout.** `sw/` holds the fusion pass, quantization, reference model and analytical model; `rtl/` the SystemVerilog; `tb/` the cocotb tests; `syn/` the Vivado scripts; `results/` the experiment outputs. `build/` holds the fusion pass's output and is not committed. Proposals and the final report live outside the repository.
+  - *Added on 20 Dec 2026:* `syn/` also keeps the reports of every synthesis pass, one folder per pass (see Step 12).
 - **Simulation host.** All Python and simulation work runs in Ubuntu 26.04 under WSL2. Vivado runs on Windows.
 - **Tool versions.** Python 3.14, Verilator 5.050 built from source, cocotb 2.1.0, PyTorch 2.9.0 (CPU), Vivado 2026.1. The Python packages are pinned in `requirements.txt`.
 - **Test flow.** pytest launches the simulations through cocotb's Python runner, so there are no Makefiles. Each file in `tb/` holds the cocotb tests of one module and a pytest test that builds the module and runs them (`tb/sim.py`). Verilator builds go to `~/.cache/dwpw/sim_build` in WSL, because GNU Make cannot build in a path that contains spaces. The untrained test model and its quantization are shared by the software and RTL tests through the root `conftest.py`. SystemVerilog that is only simulated, the DRAM model and testbench tops, lives in `tb/` next to the tests that use it.
@@ -149,12 +150,14 @@ pip install -r requirements.txt
 - **What:** a three-row line buffer, 8 lanes of 9 MACs, its own post-processing unit (a second instance of Step 6's, without the residual path), stride 1 and 2.
 - **How:** unit tests first, then an unfused depthwise job run through the controller to DRAM.
 - **Done when:** the unfused depthwise job is bit-exact against the reference model.
+- **Then:** a synthesis pass, reports in `syn/after_step08/` (see Step 12).
 
 #### Step 9. Fusion buffer
 
 - **What:** banks of T rows × W pixels × C channels in 64-bit words, write and read address generators, bank swap, mode select.
 - **How:** the number of banks is a parameter (1 or 2), which the one-versus-two-banks experiment needs.
 - **Done when:** unit tests with random stalls on both sides pass for both bank counts.
+- **Then:** a synthesis pass, reports in `syn/after_step09/` (see Step 12).
 
 #### Step 10. Fused depthwise→pointwise mode
 
@@ -174,6 +177,13 @@ pip install -r requirements.txt
 
 - **What:** LUTs, flip-flops, DSP slices, BRAM and clock frequency for the XC7Z020, with and without the fusion hardware.
 - **How:** an out-of-context Tcl batch script. A first pass runs right after Step 7 to catch BRAM and DSP inference problems early.
+  - *Changed on 20 Dec 2026:* a synthesis pass also follows Steps 8 and 9, so that every step that adds a hardware unit (7, 8 and 9) is followed by one, and each unit's cost shows as the difference between two passes. Each pass keeps its reports in a folder of its own under `syn/`, named after the step it follows: `syn/after_step07/`, `syn/after_step08/`, `syn/after_step09/`. One script, `syn/synth.tcl`, runs every pass. The final table for both configurations still goes to `results/`.
+- **First pass, after Step 7 (20 Dec 2026):** out of context for the xc7z020clg400-1, with a 100 MHz clock (`syn/clock.xdc`); all figures are post-synthesis estimates. It found four problems, which were fixed in the RTL before the reports in `syn/after_step07/` were written:
+  - *The weight buffer took 128 BRAM36, not 75 (132 of the device's 140 in all).* Vivado built the one memory of 38,400 words as if it were 65,536 words deep, from blocks of 32K × 1 bits. Now ten `ram` banks of 4,096 words, the bank of each read registered for the output multiplexer: 75 BRAM36.
+  - *The accumulators took 14,593 flip-flops and 4,097 LUTs, not LUTRAM.* Vivado does not put a two-dimensional array (8 sums for each pixel) in distributed RAM. Each pixel's 8 sums are now one 256-bit word: 256 LUTRAM.
+  - *The PEs were built from LUTs*, about 80 each, so the design used only 27 DSP slices. The PE now asks for a DSP slice (`use_dsp`): 64 DSP slices for the array, and about 5,000 LUTs fewer.
+  - *About 80 MHz (slack −2.49 ns), with all 551 failing paths in the controller.* The word counts of the transfers (W × G_in, W × G_out, G_in × G_out × 8) were multiplied again in every cycle, in the path of the read engine and the state machine. They are now registers, loaded with the descriptor, so they are ready in the job's first cycle and the cycle formula is unchanged.
+  - After the fixes, with all 61 tests passing: 7,336 LUTs (14%, of which 1,666 LUTRAM), 2,942 flip-flops (3%), 79 BRAM36 (56%), 91 DSP slices (41%), and a slack of +0.38 ns at 100 MHz, about 104 MHz. The worst path now runs from the weight buffer through the bank multiplexer into the first PE.
 - **Done when:** the resource and timing table for both configurations is in `results/`.
 
 #### Step 13. Model validation and whole-network study

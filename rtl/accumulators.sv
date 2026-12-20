@@ -18,12 +18,14 @@ module accumulators #(
     output logic out_valid,
     output logic [7:0][31:0] out_sums   // output channel j in bits 32j+31..32j
 );
-    logic [31:0] mem [PIXELS][8];
-    logic [31:0] total [8];
+    // A pixel's eight sums are one 256-bit word, sum j in bits 32j+31..32j: synthesis maps a
+    // memory of words to LUTRAM, but an array of 8 sums per pixel to flip-flops.
+    logic [255:0] mem [PIXELS];
+    logic [7:0][31:0] total;
 
     always_comb
         for (int j = 0; j < 8; j++)
-            total[j] = (in_first ? 32'd0 : mem[in_pixel][j]) + in_sums[j];
+            total[j] = (in_first ? 32'd0 : mem[in_pixel][32*j +: 32]) + in_sums[j];
 
     always_ff @(posedge clk) begin
         if (in_valid && !in_last) mem[in_pixel] <= total;

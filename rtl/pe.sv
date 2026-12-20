@@ -3,6 +3,10 @@
 // The PE holds one int8 weight. Every cycle it passes its activation to the right and adds
 // activation x weight to the partial sum from above, passing the result down. Both outputs are
 // registered, so the neighbours see them one cycle later.
+//
+// use_dsp: the multiply-add goes to a DSP slice. Synthesis would otherwise build the small 8 x 8
+// multiplier from about 80 LUTs per PE.
+(* use_dsp = "yes" *)
 module pe (
     input logic clk,
     input logic w_load,   // replace the weight with w_in at this clock edge

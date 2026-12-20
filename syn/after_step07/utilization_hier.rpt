@@ -1,0 +1,42 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
+| Date         : Sun Dec 20 17:38:21 2026
+| Host         : EMRE-PC running 64-bit major release  (build 9200)
+| Command      : report_utilization -hierarchical -file syn/after_step07/utilization_hier.rpt
+| Design       : accelerator
+| Device       : xc7z020clg400-1
+| Speed File   : -1
+| Design State : Synthesized
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++-----------------------+------------------------+------------+------------+---------+------+------+--------+--------+------------+
+|        Instance       |         Module         | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs | RAMB36 | RAMB18 | DSP Blocks |
++-----------------------+------------------------+------------+------------+---------+------+------+--------+--------+------------+
+| accelerator           |                  (top) |       7336 |       5369 |    1666 |  301 | 2942 |     74 |     10 |         91 |
+|   (accelerator)       |                  (top) |       1410 |          0 |    1410 |    0 |    4 |      0 |      0 |          0 |
+|   array               |         systolic_array |        909 |        384 |     256 |  269 | 1187 |      0 |      0 |         64 |
+|     weight_wait       | delay__parameterized16 |        174 |        106 |       0 |   68 |  200 |      0 |      0 |          0 |
+|     accumulators      |           accumulators |        257 |          1 |     256 |    0 |  257 |      0 |      0 |          0 |
+|     columns[5].deskew | delay__parameterized13 |          0 |          0 |       0 |    0 |   64 |      0 |      0 |          0 |
+|     controls          | delay__parameterized17 |        280 |        271 |       0 |    9 |   39 |      0 |      0 |          0 |
+|   controller          |             controller |       1970 |       1939 |       0 |   31 |  874 |      0 |      0 |          3 |
+|     (controller)      |             controller |       1859 |       1828 |       0 |   31 |  721 |      0 |      0 |          2 |
+|     writer            |            dram_writer |        111 |        111 |       0 |    0 |  153 |      0 |      0 |          1 |
+|   post                |            postprocess |       2802 |       2801 |       0 |    1 |  874 |      0 |      0 |         24 |
+|     (post)            |            postprocess |       2800 |       2800 |       0 |    0 |  872 |      0 |      0 |         24 |
+|   weights[3].bank     |                  ram_3 |         64 |         64 |       0 |    0 |    0 |      7 |      1 |          0 |
+|   weights[7].bank     |                  ram_7 |         64 |         64 |       0 |    0 |    0 |      7 |      1 |          0 |
+|   weights[9].bank     |                  ram_9 |        115 |        115 |       0 |    0 |    0 |      7 |      1 |          0 |
++-----------------------+------------------------+------------+------------+---------+------+------+--------+--------+------------+
+
+

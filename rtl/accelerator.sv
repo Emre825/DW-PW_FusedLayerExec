@@ -68,9 +68,24 @@ module accelerator #(
     // Block RAM buffers. The read responses are written at their index in the transfer.
     logic [63:0] weight_rdata, input_rdata, post_data;
 
-    ram #(.WIDTH(64), .DEPTH(WEIGHT_WORDS)) weights (
-        .clk, .we(weight_we), .waddr(load_index[WEIGHT_BITS-1:0]), .wdata(rsp_data),
-        .raddr(weight_raddr), .rdata(weight_rdata));
+    // The weight buffer is banks of 4,096 words. As one memory of 38,400 words, synthesis builds
+    // it 65,536 words deep, in 128 BRAM36 instead of 75. The bank of a read is kept for a cycle,
+    // until its word comes out.
+    localparam int BANK_BITS = 12;
+    localparam int BANKS = (WEIGHT_WORDS + 2 ** BANK_BITS - 1) / 2 ** BANK_BITS;
+    logic [63:0] bank_rdata [BANKS];
+    logic [WEIGHT_BITS-BANK_BITS-1:0] read_bank;
+
+    always_ff @(posedge clk) read_bank <= weight_raddr[WEIGHT_BITS-1:BANK_BITS];
+    assign weight_rdata = bank_rdata[read_bank];
+
+    for (genvar b = 0; b < BANKS; b++) begin : weights
+        ram #(.WIDTH(64), .DEPTH(2 ** BANK_BITS)) bank (
+            .clk, .we(weight_we && load_index[WEIGHT_BITS-1:BANK_BITS] == (WEIGHT_BITS-BANK_BITS)'(b)),
+            .waddr(load_index[BANK_BITS-1:0]), .wdata(rsp_data),
+            .raddr(weight_raddr[BANK_BITS-1:0]), .rdata(bank_rdata[b]));
+    end
+
     ram #(.WIDTH(64), .DEPTH(ROW_WORDS)) inputs (
         .clk, .we(input_we), .waddr(load_index[ROW_BITS-1:0]), .wdata(rsp_data),
         .raddr(input_raddr), .rdata(input_rdata));

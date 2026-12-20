@@ -111,12 +111,11 @@ module controller #(
     logic [15:0] n_weights, n_in, n_out;     // words of the weights, of an input row, of an output row
     logic [15:0] row;
     logic [31:0] in_row, skip_row, out_row;  // memory addresses of the current row
+    job_t next;                              // the job with the word at the port shifted in
 
     assign g_in = job.cin[10:3];
     assign g_out = job.cout[10:3];
-    assign n_weights = 16'(g_in) * 16'(g_out) * 16'd8;
-    assign n_in = job.win * 16'(g_in);
-    assign n_out = job.win * 16'(g_out);
+    assign next = {job_data, job[$bits(job_t)-1:64]};
 
     assign job_ready = state == IDLE;
     assign busy = state != IDLE;
@@ -126,8 +125,16 @@ module controller #(
     assign skip_mult = job.skip_mult[14:0];
     assign skip_shift = job.skip_shift[5:0];
 
+    // The word counts are products of descriptor fields that stay constant during a job, so they
+    // are registers: multiplying in every cycle put the multipliers in the read engine's path. They
+    // take the fifth word's job, and are ready in the job's first cycle.
     always_ff @(posedge clk)
-        if (job_valid && job_ready) job <= {job_data, job[$bits(job_t)-1:64]};
+        if (job_valid && job_ready) begin
+            job <= next;
+            n_weights <= 16'(next.cin[10:3]) * 16'(next.cout[10:3]) * 16'd8;
+            n_in <= next.win * 16'(next.cin[10:3]);
+            n_out <= next.win * 16'(next.cout[10:3]);
+        end
 
     // Read engine: the transfer of the current state, `count` words from address `base` up.
     logic [15:0] sent, got, count;           // words requested and received; words to transfer
