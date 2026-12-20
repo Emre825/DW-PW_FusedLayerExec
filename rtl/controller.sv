@@ -187,39 +187,42 @@ module controller #(
             w_out <= next_w_out;
             h_out <= next_halved ? (next.hin + 16'd1) >> 1 : next.hin;
             last_x <= next.stride == 8'd1 || next.win[0] ? next.win : next.win - 16'd1;
+            last_in <= next.hin - 16'd1;
+            before_last <= next.hin - (next_halved ? 16'd3 : 16'd2);
         end
 
     // Rows. `mid` is the input row in the middle of the current output row's window (s * row; in a
     // pointwise job, the output row itself), and `in_row` the memory address of the next input row
     // to load. The next row is planned ahead in registers, from the current one: a row lasts at
     // least three cycles, so the plan is ready when the row starts.
+    // A pointwise row loads one input row. A depthwise row loads two (the first row, and every row
+    // at stride 2) or one (the others at stride 1), and one fewer if its window ends at the last
+    // input row, with the padding row below: the rows up to the window's bottom are then loaded.
+    // This is decided by equality tests against per-job constants, not by arithmetic on the row
+    // numbers, which put 20 logic levels in the first synthesis of Step 8.
     logic [15:0] row, mid;
     logic [15:0] in_count;                   // words of input rows to load for the current row
     logic [31:0] in_row, skip_row, out_row;
+    logic [15:0] last_in;                    // the image's last input row
+    logic [15:0] before_last;                // depthwise: the mid of the row before the one whose mid is last_in
     logic starting;                          // no row has started yet: plan the first one
     logic [15:0] plan_mid, plan_count;
     logic [1:0] plan_slot;
-    logic [15:0] next_mid, loaded, rows;
-
-    // The last input row of a window around input row m: the row below in a depthwise job, if any.
-    function automatic logic [15:0] bottom(logic [15:0] m);
-        return dw && m + 16'd1 != job.hin ? m + 16'd1 : m;
-    endfunction
+    logic two, ends;                         // the next row loads two rows; its window ends at last_in
 
     assign starting = state inside {IDLE, WEIGHTS, PARAMS};
-    assign next_mid = starting ? '0 : mid + (dw && job.stride == 8'd2 ? 16'd2 : 16'd1);
-    assign loaded = starting ? '0 : bottom(mid) + 16'd1;  // once the current row's load is done
-    assign rows = bottom(next_mid) + 16'd1 - loaded;        // 0, 1 or 2
+    assign two = dw && (starting || job.stride == 8'd2);
+    assign ends = dw && (starting ? last_in == '0 : mid == before_last);
 
     always_ff @(posedge clk) begin
-        plan_mid <= next_mid;
-        plan_count <= rows == 16'd2 ? n_in << 1 : rows == 16'd1 ? n_in : '0;
+        plan_mid <= starting ? '0 : mid + (dw && job.stride == 8'd2 ? 16'd2 : 16'd1);
+        plan_count <= two ? (ends ? n_in : n_in << 1) : (ends ? '0 : n_in);
         if (starting) plan_slot <= 2'd2;  // input row -1
         else if (dw && job.stride == 8'd2) plan_slot <= top_slot == 2'd0 ? 2'd2 : top_slot - 2'd1;
         else plan_slot <= top_slot == 2'd2 ? 2'd0 : top_slot + 2'd1;
     end
 
-    assign pad_rows = {mid + 16'd1 == job.hin, 1'b0, mid == '0};
+    assign pad_rows = {mid == last_in, 1'b0, mid == '0};
 
     // Read engine: the transfer of the current state, `count` words from address `base` up.
     logic [15:0] sent, got, count;           // words requested and received; words to transfer
