@@ -1,5 +1,6 @@
-// The accelerator: controller, buffers, systolic array and post-processing unit. It runs the
-// pointwise jobs of the fusion pass from memory to memory (see controller.sv).
+// The accelerator: controller, buffers, systolic array, depthwise engine and a post-processing
+// unit for each engine. It runs the pointwise and depthwise jobs of the fusion pass from memory to
+// memory (see controller.sv).
 //
 // Ports, valid/ready: the job port, which takes a descriptor as five 64-bit words; memory read
 // requests; memory writes. Read responses come back in the order of the requests and have no
@@ -7,18 +8,23 @@
 // 1 parameters, 2 input, 3 skip), so that the memory model can count bytes by kind.
 //
 // Buffers, sized for the MobileNetV2 blocks run in RTL (ROADMAP.md, "RTL sizing"):
-//   weights      WEIGHT_WORDS words, block RAM      the late block's project layer, 960 -> 320
-//   parameters   PARAM_ROWS rows of 8 records,      the late block's expand layer, 960 outputs;
-//                LUTRAM, read in the cycle of its address
-//   input row    ROW_WORDS words, block RAM         the early block, 56 pixels x 144 channels
-//   skip row     SKIP_WORDS words, LUTRAM,          the early block, 56 pixels x 24 channels
-//                read in the cycle of its address
-//   output row   ROW_WORDS words, block RAM         the early block, 56 pixels x 144 channels
+//   weights        WEIGHT_WORDS words, block RAM      the late block's project layer, 960 -> 320
+//   dw weights     DW_WEIGHT_WORDS words, block RAM   the late block's depthwise layer, 960 channels
+//   parameters     PARAM_ROWS rows of 8 records       the late block's 960 expand and depthwise
+//                  for each engine, LUTRAM, read in   channels
+//                  the cycle of its address
+//   line buffer    3 slots of ROW_WORDS words,        the early block, 56 pixels x 144 channels; a
+//                  block RAM                          pointwise job's input row is slot 0
+//   skip row       SKIP_WORDS words, LUTRAM,          the early block, 56 pixels x 24 channels
+//                  read in the cycle of its address
+//   output row     ROW_WORDS words, block RAM         the early block, 56 pixels x 144 channels;
+//                                                     written by the engine of the job
 module accelerator #(
     parameter int PIXELS = 56,
-    parameter int WEIGHT_WORDS = 38400,  // 307,200 bytes
-    parameter int ROW_WORDS = 1024,      // 8,192 bytes
-    parameter int SKIP_WORDS = 168,      // 1,344 bytes
+    parameter int WEIGHT_WORDS = 38400,   // 307,200 bytes
+    parameter int DW_WEIGHT_WORDS = 1080, // 8,640 bytes
+    parameter int ROW_WORDS = 1024,       // 8,192 bytes
+    parameter int SKIP_WORDS = 168,       // 1,344 bytes
     parameter int PARAM_ROWS = 120
 ) (
     input logic clk,
@@ -40,33 +46,39 @@ module accelerator #(
 );
     localparam int PIXEL_BITS = $clog2(PIXELS);
     localparam int WEIGHT_BITS = $clog2(WEIGHT_WORDS);
+    localparam int DW_WEIGHT_BITS = $clog2(DW_WEIGHT_WORDS);
     localparam int ROW_BITS = $clog2(ROW_WORDS);
     localparam int SKIP_BITS = $clog2(SKIP_WORDS);
     localparam int GROUP_BITS = $clog2(PARAM_ROWS);
 
     // The controller's other ports, connected by name (.*)
-    logic weight_we, param_we, input_we, skip_we;
+    logic weight_we, dw_weight_we, param_we, dw_param_we, skip_we;
     logic [15:0] load_index;
+    logic [2:0] line_we;
+    logic [ROW_BITS-1:0] line_waddr, line_raddr, output_waddr, output_raddr;
     logic feed_valid, feed_weight, feed_first, feed_last;
     logic [WEIGHT_BITS-1:0] weight_raddr;
-    logic [ROW_BITS-1:0] input_raddr, output_waddr, output_raddr;
     logic [PIXEL_BITS-1:0] feed_pixel;
-    logic sums_valid, post_valid;
-    logic [GROUP_BITS-1:0] param_raddr;
+    logic dw_feed_valid, dw_feed_weight, dw_feed_first, dw_feed_pad, dw_feed_emit;
+    logic [DW_WEIGHT_BITS-1:0] dw_weight_raddr;
+    logic [1:0] top_slot;
+    logic [2:0] pad_rows;
+    logic sums_valid, post_valid, dw_sums_valid, dw_post_valid;
+    logic [GROUP_BITS-1:0] param_raddr, dw_param_raddr;
     logic [SKIP_BITS-1:0] skip_raddr;
     logic [63:0] output_rdata;
     logic residual;
-    logic [7:0] z_out, z_skip;
+    logic [7:0] z_out, z_skip, z_pad, z_dw;
     logic [14:0] skip_mult;
     logic [5:0] skip_shift;
 
     controller #(
-        .PIXELS(PIXELS), .WEIGHT_WORDS(WEIGHT_WORDS), .ROW_WORDS(ROW_WORDS), .SKIP_WORDS(SKIP_WORDS),
-        .PARAM_ROWS(PARAM_ROWS)
+        .PIXELS(PIXELS), .WEIGHT_WORDS(WEIGHT_WORDS), .DW_WEIGHT_WORDS(DW_WEIGHT_WORDS),
+        .ROW_WORDS(ROW_WORDS), .SKIP_WORDS(SKIP_WORDS), .PARAM_ROWS(PARAM_ROWS)
     ) controller (.*);
 
     // Block RAM buffers. The read responses are written at their index in the transfer.
-    logic [63:0] weight_rdata, input_rdata, post_data;
+    logic [63:0] weight_rdata, dw_weight_rdata, post_data, dw_post_data;
 
     // The weight buffer is banks of 4,096 words. As one memory of 38,400 words, synthesis builds
     // it 65,536 words deep, in 128 BRAM36 instead of 75. The bank of a read is kept for a cycle,
@@ -86,24 +98,33 @@ module accelerator #(
             .raddr(weight_raddr[BANK_BITS-1:0]), .rdata(bank_rdata[b]));
     end
 
-    ram #(.WIDTH(64), .DEPTH(ROW_WORDS)) inputs (
-        .clk, .we(input_we), .waddr(load_index[ROW_BITS-1:0]), .wdata(rsp_data),
-        .raddr(input_raddr), .rdata(input_rdata));
+    ram #(.WIDTH(64), .DEPTH(DW_WEIGHT_WORDS)) dw_weights (
+        .clk, .we(dw_weight_we), .waddr(load_index[DW_WEIGHT_BITS-1:0]), .wdata(rsp_data),
+        .raddr(dw_weight_raddr), .rdata(dw_weight_rdata));
+
+    // Line buffer: three slots, read at the same address.
+    logic [63:0] line_rdata [3];
+
+    for (genvar s = 0; s < 3; s++) begin : lines
+        ram #(.WIDTH(64), .DEPTH(ROW_WORDS)) slot (
+            .clk, .we(line_we[s]), .waddr(line_waddr), .wdata(rsp_data),
+            .raddr(line_raddr), .rdata(line_rdata[s]));
+    end
+
+    // Output row: in a job, only one engine writes it.
     ram #(.WIDTH(64), .DEPTH(ROW_WORDS)) outputs (
-        .clk, .we(post_valid), .waddr(output_waddr), .wdata(post_data),
+        .clk, .we(post_valid || dw_post_valid), .waddr(output_waddr), .wdata(dw_post_valid ? dw_post_data : post_data),
         .raddr(output_raddr), .rdata(output_rdata));
 
-    // Parameter buffer: lane j of row g holds the record of output channel 8g + j. Records come
-    // in channel order, so a record's index in its transfer is its row and lane.
-    logic [7:0][63:0] params;
+    // Parameter buffers, one per engine
+    logic [7:0][63:0] params, dw_params;
 
-    for (genvar j = 0; j < 8; j++) begin : param_lanes
-        logic [63:0] mem [PARAM_ROWS];
-
-        always_ff @(posedge clk)
-            if (param_we && load_index[2:0] == 3'(j)) mem[load_index[3 +: GROUP_BITS]] <= rsp_data;
-        assign params[j] = mem[param_raddr];
-    end
+    param_buffer #(.ROWS(PARAM_ROWS)) pw_params (
+        .clk, .we(param_we), .index(load_index[GROUP_BITS+2:0]), .wdata(rsp_data),
+        .raddr(param_raddr), .rdata(params));
+    param_buffer #(.ROWS(PARAM_ROWS)) dw_param_buffer (
+        .clk, .we(dw_param_we), .index(load_index[GROUP_BITS+2:0]), .wdata(rsp_data),
+        .raddr(dw_param_raddr), .rdata(dw_params));
 
     // Skip row
     logic [63:0] skip_mem [SKIP_WORDS];
@@ -125,7 +146,7 @@ module accelerator #(
 
     systolic_array #(.PIXELS(PIXELS)) array (
         .clk, .rst,
-        .in_valid, .in_weight, .in_data(in_weight ? weight_rdata : input_rdata), .in_pixel, .in_first, .in_last,
+        .in_valid, .in_weight, .in_data(in_weight ? weight_rdata : line_rdata[0]), .in_pixel, .in_first, .in_last,
         .out_valid(sums_valid), .out_sums(sums));
 
     postprocess post (
@@ -133,4 +154,31 @@ module accelerator #(
         .in_valid(sums_valid), .in_sums(sums), .in_params(params), .in_skip(skip_word),
         .residual, .z_out, .z_skip, .skip_mult, .skip_shift,
         .out_valid(post_valid), .out_data(post_data));
+
+    // Depthwise engine input: the controls wait one cycle for the words read from the buffers. The
+    // slots hold the window's rows in turn: the top row is in slot top_slot, the next ones follow.
+    logic dw_in_valid, dw_in_weight, dw_in_first, dw_in_pad, dw_in_emit;
+    logic [2:0][63:0] window_rows;
+    logic [7:0][31:0] dw_sums;
+
+    delay #(.WIDTH(5), .CYCLES(1)) dw_feed (
+        .clk, .rst,
+        .in({dw_feed_valid, dw_feed_weight, dw_feed_first, dw_feed_pad, dw_feed_emit}),
+        .out({dw_in_valid, dw_in_weight, dw_in_first, dw_in_pad, dw_in_emit}));
+
+    always_comb
+        for (int i = 0; i < 3; i++) window_rows[i] = line_rdata[(32'(top_slot) + i) % 3];
+
+    depthwise dw_engine (
+        .clk, .rst,
+        .in_valid(dw_in_valid), .in_weight(dw_in_weight), .in_tap(dw_weight_rdata), .in_rows(window_rows),
+        .in_first(dw_in_first), .in_pad_column(dw_in_pad), .in_pad_row(pad_rows), .in_emit(dw_in_emit),
+        .z_pad, .out_valid(dw_sums_valid), .out_sums(dw_sums));
+
+    // A depthwise layer has no residual: the skip inputs are tied off, and synthesis removes them.
+    postprocess dw_post (
+        .clk, .rst,
+        .in_valid(dw_sums_valid), .in_sums(dw_sums), .in_params(dw_params), .in_skip('0),
+        .residual(1'b0), .z_out(z_dw), .z_skip('0), .skip_mult('0), .skip_shift('0),
+        .out_valid(dw_post_valid), .out_data(dw_post_data));
 endmodule

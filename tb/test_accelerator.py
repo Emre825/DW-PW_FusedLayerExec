@@ -1,4 +1,5 @@
-"""End-to-end tests of the accelerator (rtl/accelerator.sv): pointwise jobs, from DRAM to DRAM.
+"""End-to-end tests of the accelerator (rtl/accelerator.sv): pointwise and depthwise jobs, from DRAM
+to DRAM.
 
 The testbench (tb/accelerator_tb.sv) connects the accelerator to a DRAM model (tb/dram.sv) that
 counts the bytes read and written. A test loads the DRAM with images in the formats of
@@ -10,7 +11,8 @@ The DRAM holds only what the jobs read; every other word, the outputs' places in
 poison value until it is written.
 
 The MobileNetV2 blocks come from the untrained test model (conftest.py) and from the pretrained
-model, whose images `python -m sw.fusion` writes to build/.
+model, whose images `python -m sw.fusion` writes to build/. The three blocks of the fusion pass
+have stride-1 depthwise layers; two other blocks of the test model give stride-2 ones.
 """
 import json
 import os
@@ -24,7 +26,7 @@ from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles, FallingEdge, RisingEdge, with_timeout
 
 from sw.analytical import BRAM36_BYTES, Traffic
-from sw.fusion import (BLOCKS, PW, WIDTHS, Job, activation_words, build, find_block, pack, param_words,
+from sw.fusion import (BLOCKS, DW, PW, WIDTHS, Job, activation_words, build, find_block, pack, param_words,
                        weight_words, write, write_hex)
 from sw.reference import QLayer, run_layer
 from tb.sim import REPO, simulate
@@ -32,9 +34,12 @@ from tb.sim import REPO, simulate
 LATENCY = 32  # DRAM read latency, the default of tb/accelerator_tb.sv
 STALL = 77    # in the tests with stalls, each DRAM port refuses requests with probability 77/256 (30%)
 SOURCES = ["delay.sv", "pe.sv", "accumulators.sv", "systolic_array.sv", "postprocess.sv", "ram.sv",
-           "dram_writer.sv", "controller.sv", "accelerator.sv"]
+           "param_buffer.sv", "depthwise.sv", "dram_writer.sv", "controller.sv", "accelerator.sv"]
 TB_SOURCES = ["dram.sv", "accelerator_tb.sv"]
 STREAMS = ("weights", "params", "inputs", "residuals")  # the DRAM's read counters, as Traffic fields
+FILES = ("input", "expand", "depthwise", "project")     # a block's tensors: layer i reads FILES[i], writes FILES[i + 1]
+# Blocks of the test model with a stride-2 depthwise layer that fits the buffers, by input and output size
+STRIDE_2 = {"56to28": (24, 144, 32), "14to7": (96, 576, 160)}
 
 
 def unpack(words) -> Job:
@@ -49,7 +54,17 @@ def unpack(words) -> Job:
 
 
 def schedule(job: Job) -> int:
-    """Cycles of a pointwise job when the DRAM never stalls: the formula of rtl/controller.sv."""
+    """Cycles of a job when the DRAM never stalls: the formulas of rtl/controller.sv."""
+    if job.mode == DW:
+        g, h, w, s = job.cin // 8, job.hin, job.win, job.stride
+        h_out, w_out = (h - 1) // s + 1, (w - 1) // s + 1
+        columns = w + 1 if s == 1 or w % 2 else w  # with the padding column if the last output needs it
+        cycles, loaded = (9 * g + LATENCY) + (job.cin + LATENCY), 0
+        for r in range(h_out):
+            bottom = min(s * r + 1, h - 1)         # the window's last input row
+            rows, loaded = bottom + 1 - loaded, bottom + 1
+            cycles += (rows * w * g + LATENCY if rows else 0) + g * (9 + columns) + 9 + (w_out * g + 2)
+        return cycles
     g_in, g_out, w = job.cin // 8, job.cout // 8, job.win
     row = ((w * g_in + LATENCY) + job.residual * (w * g_out + LATENCY) + g_out * g_in * (w + 8) + 21
            + (w * g_out + 2))
@@ -148,24 +163,25 @@ def check_counts(results: list[dict[str, int]], traffic: list[Traffic], cycles: 
             assert result["cycles"] == c
 
 
-def check_block(folder: Path, net, plan, label: str, tmp_path: Path, back_to_back: bool = False,
-                stall: int = 0) -> None:
-    """Run the pointwise jobs (expand and project) of the block whose images sw.fusion wrote to
-    `folder`, from its unfused job list. The DRAM holds the block's weights, parameters, input and
-    depthwise output, the project layer's input."""
+def check_block(folder: Path, net, plan, channels: tuple[int, int, int], tmp_path: Path,
+                layers: tuple[int, ...] = (0, 2), back_to_back: bool = False, stall: int = 0) -> None:
+    """Run the jobs of the block's `layers` (0 expand, 1 depthwise, 2 project) from the unfused job
+    list that sw.fusion wrote to `folder`. The DRAM holds the block's weights, parameters and input,
+    and the input of every layer that no earlier job of the run writes."""
     words = [int(line, 16) for line in (folder / "jobs_unfused.hex").read_text().split()]
-    jobs = [job for job in (words[i:i + 5] for i in range(0, len(words), 5)) if unpack(job).mode == PW]
-    assert len(jobs) == 2
-    results, memory = run(tmp_path, [folder / f"{f}.hex" for f in ("weights", "params", "input", "depthwise")],
-                          jobs, back_to_back, stall)
-    for name in ("expand", "project"):
-        check_output(memory, *read_hex(folder / f"{name}.hex"), name)
+    jobs = [words[i:i + 5] for i in range(0, len(words), 5)]
+    assert [unpack(job).mode for job in jobs] == [PW, DW, PW]
+    jobs = [jobs[i] for i in layers]
+    loaded = ["weights", "params", "input"] + [FILES[i] for i in layers if i > 0 and i - 1 not in layers]
+    results, memory = run(tmp_path, [folder / f"{f}.hex" for f in loaded], jobs, back_to_back, stall)
+    for i in layers:
+        check_output(memory, *read_hex(folder / f"{FILES[i + 1]}.hex"), FILES[i + 1])
 
     # The analytical model's traffic of each layer, a group of its own. (For the late block's
     # layers the model streams the weights through one tile of all 7 rows instead of keeping them
     # on chip: a smaller buffer for the same traffic, every weight read once.)
-    start = find_block(net.layers, *BLOCKS[label])
-    groups = [next(g for g in plan if g.start == i) for i in (start, start + 2)]
+    start = find_block(net.layers, *channels)
+    groups = [next(g for g in plan if g.start == start + i) for i in layers]
     assert all(g.stop == g.start + 1 for g in groups)
     traffic = [g.traffic for g in groups]
     cycles = None if stall else [schedule(unpack(job)) for job in jobs]
@@ -182,10 +198,11 @@ def plan(model):
 
 @pytest.fixture(scope="module")
 def blocks(model, plan, tmp_path_factory) -> dict[str, Path]:
-    """The folders of the files sw.fusion writes for the blocks of the test model."""
+    """The folders of the files sw.fusion writes for the blocks of the test model: its three blocks,
+    and the two stride-2 ones."""
     net, qlayers, tensors = model
     folders = {}
-    for label, channels in BLOCKS.items():
+    for label, channels in (BLOCKS | STRIDE_2).items():
         images, jobs = build(net, qlayers, tensors, find_block(net.layers, *channels), {"unfused": plan})
         folders[label] = tmp_path_factory.mktemp(label)
         write(folders[label], images, jobs)
@@ -240,17 +257,60 @@ def test_small_layers(tmp_path):
     check_counts(results, traffic, [schedule(unpack(job)) for job in jobs])
 
 
+def random_depthwise(rng, c: int, stride: int) -> QLayer:
+    """A depthwise layer with random parameters, scaled so that most outputs fall inside int8."""
+    return QLayer("dw", stride, rng.integers(-127, 128, (c, 3, 3), dtype=np.int8),
+                  rng.integers(-2**12, 2**12, c).astype(np.int32), rng.integers(2**14, 2**15, c),
+                  rng.integers(19, 24, c), int(rng.integers(-128, 128)), int(rng.integers(-128, 128)))
+
+
+def test_small_depthwise(tmp_path):
+    """Depthwise layers of one or two channel groups on small images, at both strides: odd and
+    even sizes, so that the padding column and row at the right and bottom come and go, and images
+    of a single row or column."""
+    rng = np.random.default_rng(1)
+    images, outputs, jobs, traffic = [], [], [], []
+    end = 0
+
+    def place(name: str, words: np.ndarray, load: bool = True) -> int:
+        """Place an image after the previous ones; write it to a file if the DRAM loads it."""
+        nonlocal end
+        address, end = end, end + len(words)
+        if load:
+            images.append(tmp_path / f"{name}.hex")
+            write_hex(images[-1], words, address)
+        return address
+
+    shapes = [(8, 3, 5, 1), (16, 4, 6, 1), (8, 5, 7, 2), (16, 4, 6, 2), (8, 1, 1, 1), (8, 1, 1, 2),
+              (16, 1, 4, 1), (8, 5, 1, 2)]
+    for n, (c, h, w, stride) in enumerate(shapes):
+        q = random_depthwise(rng, c, stride)
+        x = rng.integers(-128, 128, (c, h, w), dtype=np.int8)
+        out = activation_words(run_layer(q, x))
+        job = Job(hin=h, win=w, cin=c, cout=c, mode=DW, stride=stride, z_pad=q.z_in, z_dw=q.z_out,
+                  weights=place(f"weights{n}", weight_words(q)), params=place(f"params{n}", param_words(q)),
+                  input=place(f"input{n}", activation_words(x)), output=place(f"output{n}", out, load=False))
+        jobs.append(pack(job))
+        outputs.append((job.output, out))
+        traffic.append(Traffic(inputs=x.size, outputs=out.size * 8, weights=q.weight.size, params=8 * c))
+
+    results, memory = run(tmp_path, images, jobs)
+    for n, (address, want) in enumerate(outputs):
+        check_output(memory, address, want, f"layer {n} {shapes[n]}")
+    check_counts(results, traffic, [schedule(unpack(job)) for job in jobs])
+
+
 @pytest.mark.parametrize("label", BLOCKS)
 def test_block(model, plan, blocks, label, tmp_path):
     """The expand and project layers of a block of the test model, one job at a time."""
-    check_block(blocks[label], model[0], plan, label, tmp_path)
+    check_block(blocks[label], model[0], plan, BLOCKS[label], tmp_path)
 
 
 @pytest.mark.parametrize("label", BLOCKS)
 def test_block_with_stalls(model, plan, blocks, label, tmp_path):
     """The same, back to back (the project job's first word waits at the job port while the expand
     job runs), with both DRAM ports refusing 30% of the requests."""
-    check_block(blocks[label], model[0], plan, label, tmp_path, back_to_back=True, stall=STALL)
+    check_block(blocks[label], model[0], plan, BLOCKS[label], tmp_path, back_to_back=True, stall=STALL)
 
 
 @pytest.mark.parametrize("label", BLOCKS)
@@ -260,4 +320,30 @@ def test_pretrained_block(model, plan, label, tmp_path):
     folder = REPO / "build" / label
     if not folder.exists():
         pytest.skip("build/ holds no images of the pretrained model: run python -m sw.fusion")
-    check_block(folder, model[0], plan, label, tmp_path)
+    check_block(folder, model[0], plan, BLOCKS[label], tmp_path)
+
+
+@pytest.mark.parametrize("label", BLOCKS | STRIDE_2)
+def test_depthwise(model, plan, blocks, label, tmp_path):
+    """The depthwise layer of a block of the test model: the three blocks of the fusion pass at
+    stride 1, and two blocks at stride 2."""
+    check_block(blocks[label], model[0], plan, (BLOCKS | STRIDE_2)[label], tmp_path, layers=(1,))
+
+
+@pytest.mark.parametrize("label", BLOCKS)
+def test_pretrained_depthwise(model, plan, label, tmp_path):
+    """The depthwise layer of a block of the pretrained MobileNetV2, from build/."""
+    folder = REPO / "build" / label
+    if not folder.exists():
+        pytest.skip("build/ holds no images of the pretrained model: run python -m sw.fusion")
+    check_block(folder, model[0], plan, BLOCKS[label], tmp_path, layers=(1,))
+
+
+@pytest.mark.parametrize("label", BLOCKS)
+def test_unfused_block_with_stalls(model, plan, blocks, label, tmp_path):
+    """A whole block of the test model unfused: expand, depthwise and project back to back, with
+    both DRAM ports refusing 30% of the requests. The DRAM starts with only the weights, the
+    parameters and the block's input; each layer reads its input from where the previous one wrote
+    it, and the traffic is that of the unfused plan for the block."""
+    check_block(blocks[label], model[0], plan, BLOCKS[label], tmp_path, layers=(0, 1, 2), back_to_back=True,
+                stall=STALL)
