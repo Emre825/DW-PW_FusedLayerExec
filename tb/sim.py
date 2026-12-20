@@ -8,11 +8,14 @@ REPO = Path(__file__).resolve().parents[1]
 # whose path contains spaces.
 BUILD = Path.home() / ".cache" / "dwpw" / "sim_build"
 
-def simulate(top: str, sources: list[str], test_module: str, env: dict[str, str] | None = None) -> None:
-    """Build module `top` from the given files of rtl/ and run the cocotb tests in `test_module`.
+def simulate(top: str, sources: list[str], test_module: str, env: dict[str, str] | None = None,
+             tb_sources: list[str] = (), plusargs: list[str] = ()) -> None:
+    """Build module `top` from the given files of rtl/, and of tb/ for models that are only
+    simulated, and run the cocotb tests in `test_module` with these plusargs.
     A failing cocotb test makes the calling pytest test fail."""
     runner = get_runner("verilator")
     build_dir = BUILD / top
-    runner.build(sources=[REPO / "rtl" / s for s in sources], hdl_toplevel=top, build_dir=build_dir,
-                 build_args=["-Wall"], timescale=("1ns", "1ps"))
-    runner.test(test_module=test_module, hdl_toplevel=top, build_dir=build_dir, extra_env=env or {})
+    runner.build(sources=[REPO / "rtl" / s for s in sources] + [REPO / "tb" / s for s in tb_sources],
+                 hdl_toplevel=top, build_dir=build_dir, build_args=["-Wall"], timescale=("1ns", "1ps"))
+    runner.test(test_module=test_module, hdl_toplevel=top, build_dir=build_dir, extra_env=env or {},
+                plusargs=list(plusargs))
