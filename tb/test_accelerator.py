@@ -34,7 +34,8 @@ from tb.sim import REPO, simulate
 LATENCY = 32  # DRAM read latency, the default of tb/accelerator_tb.sv
 STALL = 77    # in the tests with stalls, each DRAM port refuses requests with probability 77/256 (30%)
 SOURCES = ["delay.sv", "pe.sv", "accumulators.sv", "systolic_array.sv", "postprocess.sv", "ram.sv",
-           "param_buffer.sv", "depthwise.sv", "dram_writer.sv", "controller.sv", "accelerator.sv"]
+           "param_buffer.sv", "depthwise.sv", "fusion_buffer.sv", "dram_writer.sv", "controller.sv",
+           "accelerator.sv"]
 TB_SOURCES = ["dram.sv", "accelerator_tb.sv"]
 STREAMS = ("weights", "params", "inputs", "residuals")  # the DRAM's read counters, as Traffic fields
 FILES = ("input", "expand", "depthwise", "project")     # a block's tensors: layer i reads FILES[i], writes FILES[i + 1]
@@ -136,14 +137,15 @@ def read_hex(path: Path) -> tuple[int, np.ndarray]:
 
 
 def run(tmp_path: Path, images: list[Path], jobs: list[list[int]], back_to_back: bool = False,
-        stall: int = 0) -> tuple[list[dict[str, int]], np.ndarray]:
-    """Simulate the jobs with the DRAM loaded from the image files. Return the DRAM's counts for
-    each batch of jobs, and its final content."""
+        stall: int = 0, banks: int = 2) -> tuple[list[dict[str, int]], np.ndarray]:
+    """Simulate the jobs with the DRAM loaded from the image files, on the accelerator built with
+    `banks` banks in the fusion buffer. Return the DRAM's counts for each batch of jobs, and its
+    final content."""
     dram, dump, results, config = (tmp_path / name for name in ("dram.hex", "dump.hex", "results.json", "config.json"))
     dram.write_text("".join(path.read_text() for path in images))
     config.write_text(json.dumps({"jobs": jobs, "back_to_back": back_to_back, "results": str(results)}))
     simulate("accelerator_tb", SOURCES, "tb.test_accelerator", {"CONFIG": str(config)}, TB_SOURCES,
-             [f"+dram={dram}", f"+dump={dump}", f"+stall={stall}"])
+             [f"+dram={dram}", f"+dump={dump}", f"+stall={stall}"], {"FUSION_BANKS": banks})
     words = [int(line, 16) for line in dump.read_text().split() if not line.startswith(("//", "@"))]
     return json.loads(results.read_text()), np.array(words, np.uint64)
 
@@ -264,10 +266,12 @@ def random_depthwise(rng, c: int, stride: int) -> QLayer:
                   rng.integers(19, 24, c), int(rng.integers(-128, 128)), int(rng.integers(-128, 128)))
 
 
-def test_small_depthwise(tmp_path):
+@pytest.mark.parametrize("banks", (1, 2))
+def test_small_depthwise(tmp_path, banks):
     """Depthwise layers of one or two channel groups on small images, at both strides: odd and
     even sizes, so that the padding column and row at the right and bottom come and go, and images
-    of a single row or column."""
+    of a single row or column. With each bank count of the fusion buffer, which every output row
+    goes through."""
     rng = np.random.default_rng(1)
     images, outputs, jobs, traffic = [], [], [], []
     end = 0
@@ -294,7 +298,7 @@ def test_small_depthwise(tmp_path):
         outputs.append((job.output, out))
         traffic.append(Traffic(inputs=x.size, outputs=out.size * 8, weights=q.weight.size, params=8 * c))
 
-    results, memory = run(tmp_path, images, jobs)
+    results, memory = run(tmp_path, images, jobs, banks=banks)
     for n, (address, want) in enumerate(outputs):
         check_output(memory, address, want, f"layer {n} {shapes[n]}")
     check_counts(results, traffic, [schedule(unpack(job)) for job in jobs])

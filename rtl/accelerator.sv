@@ -18,14 +18,17 @@
 //   skip row       SKIP_WORDS words, LUTRAM,          the early block, 56 pixels x 24 channels
 //                  read in the cycle of its address
 //   output row     ROW_WORDS words, block RAM         the early block, 56 pixels x 144 channels;
-//                                                     written by the engine of the job
+//                                                     written by the array's post-processing unit
+//   fusion buffer  FUSION_BANKS banks of ROW_WORDS    the early block, 56 pixels x 144 channels;
+//                  words, block RAM                   written by the depthwise engine's unit
 module accelerator #(
     parameter int PIXELS = 56,
     parameter int WEIGHT_WORDS = 38400,   // 307,200 bytes
     parameter int DW_WEIGHT_WORDS = 1080, // 8,640 bytes
     parameter int ROW_WORDS = 1024,       // 8,192 bytes
     parameter int SKIP_WORDS = 168,       // 1,344 bytes
-    parameter int PARAM_ROWS = 120
+    parameter int PARAM_ROWS = 120,
+    parameter int FUSION_BANKS = 2        // 1 or 2
 ) (
     input logic clk,
     input logic rst,
@@ -55,7 +58,8 @@ module accelerator #(
     logic weight_we, dw_weight_we, param_we, dw_param_we, skip_we;
     logic [15:0] load_index;
     logic [2:0] line_we;
-    logic [ROW_BITS-1:0] line_waddr, line_raddr, output_waddr, output_raddr;
+    logic [ROW_BITS-1:0] line_waddr, line_raddr, output_waddr, output_raddr, fusion_waddr;
+    logic fusion_fill_done, fusion_drain_done;
     logic feed_valid, feed_weight, feed_first, feed_last;
     logic [WEIGHT_BITS-1:0] weight_raddr;
     logic [PIXEL_BITS-1:0] feed_pixel;
@@ -66,7 +70,7 @@ module accelerator #(
     logic sums_valid, post_valid, dw_sums_valid, dw_post_valid;
     logic [GROUP_BITS-1:0] param_raddr, dw_param_raddr;
     logic [SKIP_BITS-1:0] skip_raddr;
-    logic [63:0] output_rdata;
+    logic [63:0] output_rdata, fusion_rdata;
     logic residual;
     logic [7:0] z_out, z_skip, z_pad, z_dw;
     logic [14:0] skip_mult;
@@ -111,10 +115,22 @@ module accelerator #(
             .raddr(line_raddr), .rdata(line_rdata[s]));
     end
 
-    // Output row: in a job, only one engine writes it.
+    // Output row, of the array
     ram #(.WIDTH(64), .DEPTH(ROW_WORDS)) outputs (
-        .clk, .we(post_valid || dw_post_valid), .waddr(output_waddr), .wdata(dw_post_valid ? dw_post_data : post_data),
+        .clk, .we(post_valid), .waddr(output_waddr), .wdata(post_data),
         .raddr(output_raddr), .rdata(output_rdata));
+
+    // Fusion buffer: the depthwise engine's output rows. In a depthwise job, the write engine reads
+    // them at the address it gives the output buffer. The phases of a depthwise job never overlap,
+    // so neither side waits for its flag; Step 10's fused jobs will.
+    /* verilator lint_off UNUSEDSIGNAL */
+    logic fill_ready, drain_ready;
+    /* verilator lint_on UNUSEDSIGNAL */
+
+    fusion_buffer #(.BANKS(FUSION_BANKS), .WORDS(ROW_WORDS)) fusion (
+        .clk, .rst,
+        .fill_ready, .we(dw_post_valid), .waddr(fusion_waddr), .wdata(dw_post_data), .fill_done(fusion_fill_done),
+        .drain_ready, .raddr(output_raddr), .rdata(fusion_rdata), .drain_done(fusion_drain_done));
 
     // Parameter buffers, one per engine
     logic [7:0][63:0] params, dw_params;

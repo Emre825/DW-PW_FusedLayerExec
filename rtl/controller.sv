@@ -35,7 +35,13 @@
 // Each engine's outputs come out group by group, pixel by pixel, and each engine has two counters
 // that follow this order. At the engine's output, the group selects the parameter row (and, for
 // the array, the skip word p * G_out + og) that goes with each set of sums; at the output of the
-// engine's post-processing unit, the same address is the word's place in the output buffer.
+// engine's post-processing unit, the same address is the word's place in the engine's buffer: the
+// output buffer for the array, the fusion buffer for the depthwise engine.
+//
+// The fusion buffer takes the depthwise engine's output rows, one row per bank: the row's last
+// word hands its bank to the drain side, and in a depthwise job the write engine reads the row from
+// there and frees the bank when the row is stored. The phases do not overlap, so a bank is always
+// free when a row starts, and full when its store starts.
 //
 // Cycles from the cycle after the fifth descriptor word to the last cycle of busy, if the memory
 // never stalls and answers each read L cycles after it:
@@ -47,8 +53,8 @@
 //              where load = k * W * G + L if the row loads k > 0 input rows, else 0; and X = W + 1
 //              columns per pass with the padding column, W without.
 // Loading n words takes n + L cycles, and storing n words n + 2. The last word of a row is written
-// to the output buffer 21 cycles after its address in the array's case (1 cycle in the line
-// buffer, 16 in the array, 4 in post-processing), 9 in the depthwise engine's (1, 4 and 4).
+// to its buffer 21 cycles after its address in the array's case (1 cycle in the line buffer, 16 in
+// the array, 4 in post-processing), 9 in the depthwise engine's (1, 4 and 4).
 module controller #(
     parameter int PIXELS = 56,           // the widest row: the array's accumulator entries
     parameter int WEIGHT_WORDS = 38400,  // buffer sizes in 64-bit words
@@ -116,12 +122,18 @@ module controller #(
     output logic [SKIP_BITS-1:0] skip_raddr,
     input logic dw_sums_valid,
     output logic [GROUP_BITS-1:0] dw_param_raddr,
-    // Post-processing outputs: their place in the output buffer; and the buffer's read port
+    // Post-processing outputs: their place in the output buffer (the array's) or the fusion buffer
+    // (the depthwise engine's); the hand-off of the fusion buffer's banks; and the write engine's
+    // read port, on the output buffer and, in a depthwise job, the fusion buffer
     input logic post_valid,
     input logic dw_post_valid,
     output logic [ROW_BITS-1:0] output_waddr,
+    output logic [ROW_BITS-1:0] fusion_waddr,
+    output logic fusion_fill_done,
+    output logic fusion_drain_done,
     output logic [ROW_BITS-1:0] output_raddr,
     input logic [63:0] output_rdata,
+    input logic [63:0] fusion_rdata,
     // Job constants of the engines and the post-processing units
     output logic residual,
     output logic [7:0] z_out,
@@ -438,7 +450,9 @@ module controller #(
     assign param_raddr = out_g[0][GROUP_BITS-1:0];
     assign skip_raddr = out_at[0][SKIP_BITS-1:0];
     assign dw_param_raddr = out_g[2][GROUP_BITS-1:0];
-    assign output_waddr = dw ? out_at[3] : out_at[1];
+    assign output_waddr = out_at[1];
+    assign fusion_waddr = out_at[3];
+    assign fusion_fill_done = dw_post_valid && last_word[3];
     assign row_done = dw ? dw_post_valid && last_word[3] : post_valid && last_word[1];
 
     for (genvar i = 0; i < 4; i++) begin : counters
@@ -461,12 +475,13 @@ module controller #(
             end
     end
 
-    // Write engine: the output row to the memory.
+    // Write engine: the output row to the memory, from the fusion buffer in a depthwise job.
     dram_writer #(.WORDS(ROW_WORDS)) writer (
         .clk, .rst,
         .active(state == STORE), .base(out_row), .count(ROW_COUNT_BITS'(n_out)), .done(stored),
-        .raddr(output_raddr), .rdata(output_rdata),
+        .raddr(output_raddr), .rdata(dw ? fusion_rdata : output_rdata),
         .wr_valid, .wr_ready, .wr_addr, .wr_data);
+    assign fusion_drain_done = dw && stored;
 
 `ifndef SYNTHESIS
     // A job must fit the buffers; one that does not would run, but wrongly.
