@@ -1,0 +1,48 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
+| Date         : Thu Dec 24 22:11:29 2026
+| Host         : EMRE-PC running 64-bit major release  (build 9200)
+| Command      : report_utilization -hierarchical -file syn/after_step10/utilization_hier.rpt
+| Design       : accelerator
+| Device       : xc7z020clg400-1
+| Speed File   : -1
+| Design State : Synthesized
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++-----------------------+------------------------+------------+------------+---------+------+------+--------+--------+------------+
+|        Instance       |         Module         | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs | RAMB36 | RAMB18 | DSP Blocks |
++-----------------------+------------------------+------------+------------+---------+------+------+--------+--------+------------+
+| accelerator           |                  (top) |      12688 |       9598 |    2818 |  272 | 4893 |     86 |     10 |        179 |
+|   (accelerator)       |                  (top) |        258 |          0 |     258 |    0 |    4 |      0 |      0 |          0 |
+|   array               |         systolic_array |        908 |        383 |     256 |  269 | 1187 |      0 |      0 |         64 |
+|     weight_wait       | delay__parameterized16 |        174 |        106 |       0 |   68 |  200 |      0 |      0 |          0 |
+|     accumulators      |           accumulators |        256 |          0 |     256 |    0 |  257 |      0 |      0 |          0 |
+|     columns[5].deskew | delay__parameterized13 |          0 |          0 |       0 |    0 |   64 |      0 |      0 |          0 |
+|     controls          | delay__parameterized17 |        280 |        271 |       0 |    9 |   39 |      0 |      0 |          0 |
+|   controller          |             controller |       3024 |       3024 |       0 |    0 | 1329 |      0 |      0 |          3 |
+|     (controller)      |             controller |       2830 |       2830 |       0 |    0 | 1176 |      0 |      0 |          3 |
+|     writer            |            dram_writer |        194 |        194 |       0 |    0 |  153 |      0 |      0 |          0 |
+|   dw_engine           |              depthwise |        162 |        161 |       0 |    1 |  802 |      0 |      0 |         72 |
+|     (dw_engine)       |              depthwise |        160 |        160 |       0 |    0 |  800 |      0 |      0 |         72 |
+|   dw_param_buffer     |           param_buffer |       1296 |        144 |    1152 |    0 |    0 |      0 |      0 |          0 |
+|   dw_post             |            postprocess |       2578 |       2577 |       0 |    1 |  682 |      0 |      0 |         16 |
+|     (dw_post)         |            postprocess |       2576 |       2576 |       0 |    0 |  680 |      0 |      0 |         16 |
+|   post                |          postprocess_3 |       2834 |       2833 |       0 |    1 |  874 |      0 |      0 |         24 |
+|     (post)            |          postprocess_3 |       2832 |       2832 |       0 |    0 |  872 |      0 |      0 |         24 |
+|   pw_params           |         param_buffer_4 |       1296 |        144 |    1152 |    0 |    0 |      0 |      0 |          0 |
+|   weights[3].bank     |                  ram_7 |         64 |         64 |       0 |    0 |    0 |      7 |      1 |          0 |
+|   weights[7].bank     |                 ram_11 |         64 |         64 |       0 |    0 |    0 |      7 |      1 |          0 |
+|   weights[9].bank     |                 ram_13 |        135 |        135 |       0 |    0 |    0 |      7 |      1 |          0 |
++-----------------------+------------------------+------------+------------+---------+------+------+--------+--------+------------+
+
+

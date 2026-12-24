@@ -251,6 +251,10 @@ pip install -r requirements.txt
 - **Third pass, after Step 9 (22 Dec 2026):** the same setup. It found no problem; the reports are in `syn/after_step09/`, and the warnings are those of the second pass.
   - 12,581 LUTs (24%, of which 2,818 LUTRAM), 4,811 flip-flops (5%), 91 BRAM36 (65%), 179 DSP slices (81%), and a slack of +0.98 ns at 100 MHz, about 110 MHz. The worst path is the same as before, from the weight buffer into the first PE.
   - Step 9's hardware is the difference from the second pass: +4 BRAM36, the fusion buffer's two banks of 1,024 words in one memory, as planned. The LUTs and flip-flops are about the same (−37 and +6): the 64-bit multiplexer moved from the output buffer's write port to the write engine's read data, and the bank logic is a few registers.
+- **Fourth pass, after Step 10 (24 Dec 2026):** the same setup. It found no problem, and no new warnings; the reports are in `syn/after_step10/`.
+  - 12,688 LUTs (24%, of which 2,818 LUTRAM), 4,893 flip-flops (5%), 91 BRAM36 (65%), 179 DSP slices (81%), and a slack of +0.41 ns at 100 MHz, about 104 MHz.
+  - Step 10's hardware is the difference from the third pass: +107 LUTs and +82 flip-flops, no memory and no DSP slices. The fused mode adds only multiplexers and control: both engines, their buffers and the fusion buffer were already there.
+  - The slack fell by 0.57 ns on the same worst path, from the weight buffer into the first PE. The array's input multiplexer now has three sources (weights, line buffer, fusion buffer) and fills its LUT, so the last stage of the weight bank multiplexer no longer shares it and takes a LUT of its own. If the slack is needed later, a register after the bank multiplexer would split the path, for one more cycle of read latency on the weights.
 - **Done when:** the resource and timing table for both configurations is in `results/`.
 
 #### Step 13. Model validation and whole-network study
