@@ -1,5 +1,5 @@
-"""End-to-end tests of the accelerator (rtl/accelerator.sv): pointwise and depthwise jobs, from DRAM
-to DRAM.
+"""End-to-end tests of the accelerator (rtl/accelerator.sv): pointwise, depthwise and fused jobs,
+from DRAM to DRAM.
 
 The testbench (tb/accelerator_tb.sv) connects the accelerator to a DRAM model (tb/dram.sv) that
 counts the bytes read and written. A test loads the DRAM with images in the formats of
@@ -8,7 +8,8 @@ sw/fusion.py, sends the job descriptors, waits for each job to finish and then c
   - the bytes the DRAM counted for each job with the analytical model's traffic of that layer;
   - if the DRAM never stalls, the cycles of each job with the controller's schedule.
 The DRAM holds only what the jobs read; every other word, the outputs' places included, holds a
-poison value until it is written.
+poison value until it is written. After a fused job, the place of the depthwise output, which the
+unfused jobs write, must still hold it.
 
 The MobileNetV2 blocks come from the untrained test model (conftest.py) and from the pretrained
 model, whose images `python -m sw.fusion` writes to build/. The three blocks of the fusion pass
@@ -26,7 +27,7 @@ from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles, FallingEdge, RisingEdge, with_timeout
 
 from sw.analytical import BRAM36_BYTES, Traffic
-from sw.fusion import (BLOCKS, DW, PW, WIDTHS, Job, activation_words, build, find_block, pack, param_words,
+from sw.fusion import (BLOCKS, DW, FUSED, PW, WIDTHS, Job, activation_words, build, find_block, pack, param_words,
                        weight_words, write, write_hex)
 from sw.reference import QLayer, run_layer
 from tb.sim import REPO, simulate
@@ -41,6 +42,7 @@ STREAMS = ("weights", "params", "inputs", "residuals")  # the DRAM's read counte
 FILES = ("input", "expand", "depthwise", "project")     # a block's tensors: layer i reads FILES[i], writes FILES[i + 1]
 # Blocks of the test model with a stride-2 depthwise layer that fits the buffers, by input and output size
 STRIDE_2 = {"56to28": (24, 144, 32), "14to7": (96, 576, 160)}
+POISON = 0xDEAD_BEEF_DEAD_BEEF  # of tb/dram.sv
 
 
 def unpack(words) -> Job:
@@ -54,8 +56,26 @@ def unpack(words) -> Job:
     return Job(**values)
 
 
-def schedule(job: Job) -> int:
-    """Cycles of a job when the DRAM never stalls: the formulas of rtl/controller.sv."""
+def schedule(job: Job, banks: int = 2) -> int:
+    """Cycles of a job when the DRAM never stalls: the formulas of rtl/controller.sv. Only those of a
+    fused job depend on the fusion buffer's banks."""
+    if job.mode == FUSED:
+        g, g_out, h, w, s = job.cin // 8, job.cout // 8, job.hin, job.win, job.stride
+        h_out, w_out = (h - 1) // s + 1, (w - 1) // s + 1
+        array = g_out * g * (w_out + 8)
+        depthwise = g * (9 + (w + 1 if s == 1 or w % 2 else w)) + 9
+        both = max(array + 21, depthwise) if banks == 2 else array + max(21, depthwise)
+        cycles = (9 * g + LATENCY) + (job.cin + LATENCY) + (8 * g * g_out + LATENCY) + (job.cout + LATENCY)
+        loaded = 0
+        for k in range(h_out + 1):  # depthwise row k with pointwise row k - 1
+            if k < h_out:
+                bottom = min(s * k + 1, h - 1)
+                rows, loaded = bottom + 1 - loaded, bottom + 1
+                cycles += rows * w * g + LATENCY if rows else 0
+            if k > 0:
+                cycles += job.residual * (w_out * g_out + LATENCY) + (w_out * g_out + 2)
+            cycles += depthwise if k == 0 else array + 21 if k == h_out else both
+        return cycles
     if job.mode == DW:
         g, h, w, s = job.cin // 8, job.hin, job.win, job.stride
         h_out, w_out = (h - 1) // s + 1, (w - 1) // s + 1
@@ -192,6 +212,34 @@ def check_block(folder: Path, net, plan, channels: tuple[int, int, int], tmp_pat
     check_counts(results, traffic, cycles)
 
 
+def check_fused_block(folder: Path, net, plan, fused_plan, channels: tuple[int, int, int], tmp_path: Path,
+                      banks: int, back_to_back: bool = False, stall: int = 0) -> None:
+    """Run the fused job list that sw.fusion wrote to `folder`: the expand layer, then the depthwise
+    and project layers as one job. The DRAM holds the block's weights, parameters and input. The
+    outputs are compared with the same images as those of the unfused jobs."""
+    words = [int(line, 16) for line in (folder / "jobs_fused.hex").read_text().split()]
+    jobs = [words[i:i + 5] for i in range(0, len(words), 5)]
+    assert [unpack(job).mode for job in jobs] == [PW, FUSED]
+    results, memory = run(tmp_path, [folder / f"{f}.hex" for f in ("weights", "params", "input")], jobs,
+                          back_to_back, stall, banks)
+    for name in ("expand", "project"):
+        check_output(memory, *read_hex(folder / f"{name}.hex"), name)
+    address, intermediate = read_hex(folder / "depthwise.hex")
+    assert (memory[address:address + len(intermediate)] == POISON).all(), "the depthwise output reached the DRAM"
+
+    # The traffic of the fused plan's groups, which is that of the unfused layers less the
+    # intermediate's round trip.
+    start = find_block(net.layers, *channels)
+    traffic = [next(g for g in fused_plan if (g.start, g.stop) == at).traffic
+               for at in ((start, start + 1), (start + 1, start + 3))]
+    unfused = sum((g.traffic for g in plan if start <= g.start < start + 3), Traffic())
+    assert unfused.total - sum(traffic, Traffic()).total == 2 * 8 * len(intermediate)
+    cycles = None if stall else [schedule(unpack(job), banks) for job in jobs]
+    if back_to_back:
+        traffic, cycles = [sum(traffic, Traffic())], cycles and [sum(cycles)]
+    check_counts(results, traffic, cycles)
+
+
 @pytest.fixture(scope="module")
 def plan(model):
     """The unfused plan, with the budget of python -m sw.fusion."""
@@ -199,13 +247,20 @@ def plan(model):
 
 
 @pytest.fixture(scope="module")
-def blocks(model, plan, tmp_path_factory) -> dict[str, Path]:
+def fused_plan(model):
+    """The plan with depthwise->pointwise pairs fused, with the budget of python -m sw.fusion."""
+    return model[0].select(140 * BRAM36_BYTES, "rtl")
+
+
+@pytest.fixture(scope="module")
+def blocks(model, plan, fused_plan, tmp_path_factory) -> dict[str, Path]:
     """The folders of the files sw.fusion writes for the blocks of the test model: its three blocks,
     and the two stride-2 ones."""
     net, qlayers, tensors = model
     folders = {}
     for label, channels in (BLOCKS | STRIDE_2).items():
-        images, jobs = build(net, qlayers, tensors, find_block(net.layers, *channels), {"unfused": plan})
+        images, jobs = build(net, qlayers, tensors, find_block(net.layers, *channels),
+                             {"unfused": plan, "fused": fused_plan})
         folders[label] = tmp_path_factory.mktemp(label)
         write(folders[label], images, jobs)
     return folders
@@ -351,3 +406,92 @@ def test_unfused_block_with_stalls(model, plan, blocks, label, tmp_path):
     it, and the traffic is that of the unfused plan for the block."""
     check_block(blocks[label], model[0], plan, BLOCKS[label], tmp_path, layers=(0, 1, 2), back_to_back=True,
                 stall=STALL)
+
+
+@pytest.mark.parametrize("banks", (1, 2))
+def test_small_fused(tmp_path, banks):
+    """Fused pairs of a few channel groups on small images, with each bank count of the fusion
+    buffer: both strides, odd and even sizes, single rows and columns, with and without a residual.
+    The array is the slower engine except in the last job, which has 16 input groups and one output
+    group. A depthwise row that loads no input row follows the first step at once if the image has
+    two rows. A depthwise and a pointwise job run between the fused ones: each kind must leave the
+    fusion buffer ready for the next."""
+    rng = np.random.default_rng(2)
+    images, outputs, jobs, traffic, intermediates = [], [], [], [], []
+    end = 0
+
+    def place(name: str, words: np.ndarray, load: bool = True) -> int:
+        """Place an image after the previous ones; write it to a file if the DRAM loads it."""
+        nonlocal end
+        address, end = end, end + len(words)
+        if load:
+            images.append(tmp_path / f"{name}.hex")
+            write_hex(images[-1], words, address)
+        return address
+
+    shapes = [(FUSED, 8, 8, 3, 5, 1, True), (FUSED, 16, 8, 4, 6, 1, False), (FUSED, 8, 16, 5, 7, 2, False),
+              (DW, 16, 16, 3, 4, 1, False), (FUSED, 16, 8, 4, 6, 2, False), (FUSED, 8, 8, 1, 1, 1, True),
+              (PW, 16, 8, 3, 4, 1, True), (FUSED, 8, 8, 1, 1, 2, False), (FUSED, 8, 8, 2, 1, 1, False),
+              (FUSED, 16, 8, 2, 3, 1, True), (FUSED, 16, 16, 2, 9, 1, False), (FUSED, 16, 16, 1, 4, 1, False),
+              (FUSED, 8, 8, 5, 1, 2, False), (FUSED, 24, 16, 6, 5, 2, True),
+              (FUSED, 128, 8, 4, 4, 1, False)]
+    for n, (mode, cin, cout, h, w, stride, residual) in enumerate(shapes):
+        x = out = rng.integers(-128, 128, (cin, h, w), dtype=np.int8)
+        weights, params, engines = [], [], {}
+        if mode != PW:
+            q = random_depthwise(rng, cin, stride)
+            out = run_layer(q, x)
+            weights, params = [weight_words(q)], [param_words(q)]
+            engines.update(z_pad=q.z_in, z_dw=q.z_out)
+            if mode == FUSED:
+                intermediates.append((place(f"depthwise{n}", activation_words(out), load=False), out.size // 8))
+        if mode != DW:
+            q = random_layer(rng, cin, cout, residual)
+            skip = rng.integers(-128, 128, (cout, *out.shape[1:]), dtype=np.int8) if residual else None
+            out = run_layer(q, out, skip)
+            weights, params = weights + [weight_words(q)], params + [param_words(q)]
+            engines.update(z_pw=q.z_out, z_skip=q.z_skip, skip_shift=q.skip_shift, skip_mult=q.skip_mult)
+            if residual:
+                engines.update(residual=1, skip=place(f"skip{n}", activation_words(skip)))
+        weights, params, words = np.concatenate(weights), np.concatenate(params), activation_words(out)
+        job = Job(hin=h, win=w, cin=cin, cout=cout, mode=mode, stride=stride,
+                  weights=place(f"weights{n}", weights), params=place(f"params{n}", params),
+                  input=place(f"input{n}", activation_words(x)), output=place(f"output{n}", words, load=False),
+                  **engines)
+        jobs.append(pack(job))
+        outputs.append((job.output, words))
+        traffic.append(Traffic(inputs=x.size, residuals=out.size * residual, outputs=out.size,
+                               weights=8 * len(weights), params=8 * len(params)))
+
+    results, memory = run(tmp_path, images, jobs, banks=banks)
+    for n, (address, want) in enumerate(outputs):
+        check_output(memory, address, want, f"job {n} {shapes[n]}")
+    for address, count in intermediates:
+        assert (memory[address:address + count] == POISON).all(), "a depthwise output reached the DRAM"
+    check_counts(results, traffic, [schedule(unpack(job), banks) for job in jobs])
+
+
+@pytest.mark.parametrize("banks", (1, 2))
+@pytest.mark.parametrize("label", BLOCKS | STRIDE_2)
+def test_fused_block(model, plan, fused_plan, blocks, label, banks, tmp_path):
+    """A block of the test model with its depthwise and project layers fused, one job at a time: the
+    three blocks of the fusion pass, and the two with a stride-2 depthwise layer."""
+    check_fused_block(blocks[label], model[0], plan, fused_plan, (BLOCKS | STRIDE_2)[label], tmp_path, banks)
+
+
+@pytest.mark.parametrize("banks", (1, 2))
+@pytest.mark.parametrize("label", BLOCKS)
+def test_fused_block_with_stalls(model, plan, fused_plan, blocks, label, banks, tmp_path):
+    """The same, back to back, with both DRAM ports refusing 30% of the requests."""
+    check_fused_block(blocks[label], model[0], plan, fused_plan, BLOCKS[label], tmp_path, banks,
+                      back_to_back=True, stall=STALL)
+
+
+@pytest.mark.parametrize("banks", (1, 2))
+@pytest.mark.parametrize("label", BLOCKS)
+def test_pretrained_fused_block(model, plan, fused_plan, label, banks, tmp_path):
+    """A block of the pretrained MobileNetV2, from build/, with its depthwise and project layers fused."""
+    folder = REPO / "build" / label
+    if not folder.exists():
+        pytest.skip("build/ holds no images of the pretrained model: run python -m sw.fusion")
+    check_fused_block(folder, model[0], plan, fused_plan, BLOCKS[label], tmp_path, banks)

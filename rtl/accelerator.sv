@@ -1,6 +1,6 @@
 // The accelerator: controller, buffers, systolic array, depthwise engine and a post-processing
-// unit for each engine. It runs the pointwise and depthwise jobs of the fusion pass from memory to
-// memory (see controller.sv).
+// unit for each engine. It runs the pointwise, depthwise and fused jobs of the fusion pass from
+// memory to memory (see controller.sv).
 //
 // Ports, valid/ready: the job port, which takes a descriptor as five 64-bit words; memory read
 // requests; memory writes. Read responses come back in the order of the requests and have no
@@ -20,7 +20,8 @@
 //   output row     ROW_WORDS words, block RAM         the early block, 56 pixels x 144 channels;
 //                                                     written by the array's post-processing unit
 //   fusion buffer  FUSION_BANKS banks of ROW_WORDS    the early block, 56 pixels x 144 channels;
-//                  words, block RAM                   written by the depthwise engine's unit
+//                  words, block RAM                   written by the depthwise engine's unit, read
+//                                                     by the array (fused) or the write engine
 module accelerator #(
     parameter int PIXELS = 56,
     parameter int WEIGHT_WORDS = 38400,   // 307,200 bytes
@@ -58,8 +59,8 @@ module accelerator #(
     logic weight_we, dw_weight_we, param_we, dw_param_we, skip_we;
     logic [15:0] load_index;
     logic [2:0] line_we;
-    logic [ROW_BITS-1:0] line_waddr, line_raddr, output_waddr, output_raddr, fusion_waddr;
-    logic fusion_fill_done, fusion_drain_done;
+    logic [ROW_BITS-1:0] line_waddr, line_raddr, output_waddr, output_raddr, fusion_waddr, fusion_raddr;
+    logic fused, fill_ready, fusion_fill_done, fusion_drain_done;
     logic feed_valid, feed_weight, feed_first, feed_last;
     logic [WEIGHT_BITS-1:0] weight_raddr;
     logic [PIXEL_BITS-1:0] feed_pixel;
@@ -120,17 +121,20 @@ module accelerator #(
         .clk, .we(post_valid), .waddr(output_waddr), .wdata(post_data),
         .raddr(output_raddr), .rdata(output_rdata));
 
-    // Fusion buffer: the depthwise engine's output rows. In a depthwise job, the write engine reads
-    // them at the address it gives the output buffer. The phases of a depthwise job never overlap,
-    // so neither side waits for its flag; Step 10's fused jobs will.
-    /* verilator lint_off UNUSEDSIGNAL */
-    logic fill_ready, drain_ready;
-    /* verilator lint_on UNUSEDSIGNAL */
+    // Fusion buffer: the depthwise engine's output rows, read by the array in a fused job and by the
+    // write engine in a depthwise job. Only the depthwise engine waits for its flag: by the
+    // controller's schedule, a row is always complete when its reads start.
+    logic drain_ready;
 
     fusion_buffer #(.BANKS(FUSION_BANKS), .WORDS(ROW_WORDS)) fusion (
         .clk, .rst,
         .fill_ready, .we(dw_post_valid), .waddr(fusion_waddr), .wdata(dw_post_data), .fill_done(fusion_fill_done),
-        .drain_ready, .raddr(output_raddr), .rdata(fusion_rdata), .drain_done(fusion_drain_done));
+        .drain_ready, .raddr(fusion_raddr), .rdata(fusion_rdata), .drain_done(fusion_drain_done));
+
+`ifndef SYNTHESIS
+    always_ff @(posedge clk)
+        if (!rst && fused && feed_valid && !drain_ready) $fatal(1, "accelerator: the array reads an empty bank");
+`endif
 
     // Parameter buffers, one per engine
     logic [7:0][63:0] params, dw_params;
@@ -153,16 +157,18 @@ module accelerator #(
     // Array input: the controls wait one cycle for the word read from the buffers.
     logic in_valid, in_weight, in_first, in_last;
     logic [PIXEL_BITS-1:0] in_pixel;
+    logic [63:0] in_data;
     logic [7:0][31:0] sums;
 
     delay #(.WIDTH(4 + PIXEL_BITS), .CYCLES(1)) feed (
         .clk, .rst,
         .in({feed_valid, feed_weight, feed_first, feed_last, feed_pixel}),
         .out({in_valid, in_weight, in_first, in_last, in_pixel}));
+    assign in_data = in_weight ? weight_rdata : fused ? fusion_rdata : line_rdata[0];
 
     systolic_array #(.PIXELS(PIXELS)) array (
         .clk, .rst,
-        .in_valid, .in_weight, .in_data(in_weight ? weight_rdata : line_rdata[0]), .in_pixel, .in_first, .in_last,
+        .in_valid, .in_weight, .in_data, .in_pixel, .in_first, .in_last,
         .out_valid(sums_valid), .out_sums(sums));
 
     postprocess post (
