@@ -27,8 +27,8 @@ The main workload is MobileNetV2 and the target device is a Xilinx Zynq-7020 (XC
 | 9 | Fusion buffer | Depthwise and fusion | Done |
 | 10 | Fused depthwise→pointwise mode | Depthwise and fusion | Done |
 | 10.5 | Tile height as an RTL parameter | Depthwise and fusion | Done |
-| 11 | Block runs and experiments | Evaluation and report | Next |
-| 12 | Vivado synthesis | Evaluation and report | Planned |
+| 11 | Block runs and experiments | Evaluation and report | Done |
+| 12 | Vivado synthesis | Evaluation and report | Next |
 | 13 | Model validation and whole-network study | Evaluation and report | Planned |
 | 14 | Report and presentation | Evaluation and report | Planned |
 
@@ -36,6 +36,7 @@ The main workload is MobileNetV2 and the target device is a Xilinx Zynq-7020 (XC
 
 - **Repository layout.** `sw/` holds the fusion pass, quantization, reference model and analytical model; `rtl/` the SystemVerilog; `tb/` the cocotb tests; `syn/` the Vivado scripts; `results/` the experiment outputs. `build/` holds the fusion pass's output and is not committed. Proposals and the final report live outside the repository.
   - *Added on 20 Dec 2026:* `syn/` also keeps the reports of every synthesis pass, one folder per pass (see Step 12).
+  - *Added in Step 11:* `experiments/` holds the scripts that write the CSV files of `results/`.
 - **Simulation host.** All Python and simulation work runs in Ubuntu 26.04 under WSL2. Vivado runs on Windows.
 - **Tool versions.** Python 3.14, Verilator 5.050 built from source, cocotb 2.1.0, PyTorch 2.9.0 (CPU), Vivado 2026.1. The Python packages are pinned in `requirements.txt`.
 - **Test flow.** pytest launches the simulations through cocotb's Python runner, so there are no Makefiles. Each file in `tb/` holds the cocotb tests of one module and a pytest test that builds the module and runs them (`tb/sim.py`). Verilator builds go to `~/.cache/dwpw/sim_build` in WSL, because GNU Make cannot build in a path that contains spaces. The untrained test model and its quantization are shared by the software and RTL tests through the root `conftest.py`. SystemVerilog that is only simulated, the DRAM model and testbench tops, lives in `tb/` next to the tests that use it.
@@ -280,7 +281,30 @@ pip install -r requirements.txt
 
 - **What:** early, middle and late MobileNetV2 blocks, fused and unfused, swept over tile height and bank count.
 - **How:** one script per experiment, writing CSV files to `results/`: bytes split into activations and weights, cycles, PE utilization.
-- **Done when:** every planned experiment can be regenerated from its script.
+  - *Changed on 30 Dec 2026:* three scripts for five experiments, in `experiments/`. The first three experiments read the same 36 simulations, so one script runs them once. Two experiments were added: the equal-memory baseline, moved here from Step 13 because the tile height is now an RTL parameter and its cycles can be measured, and a slower DRAM, because a DRAM model that takes a request in every cycle hides part of what fusion saves.
+- **Done when:** every planned experiment can be regenerated from its script. Checked on 30 Dec 2026, on the pretrained model's blocks (`build/`), at T = 1, 2, 4 and 7. Every run is checked like the tests: bit-exact outputs, the analytical model's bytes and, without stalls, the cycles of the controller's formula. Run from the repository root in WSL, each in about a minute and a half (the second needs only the first one's CSV file):
+
+    ```bash
+    python -m experiments.blocks         # experiments 1 to 3: results/blocks.csv
+    python -m experiments.equal_memory   # experiment 4: results/equal_memory.csv
+    python -m experiments.bandwidth      # experiment 5: results/bandwidth.csv
+    ```
+
+- **Results,** for the depthwise→pointwise pair, with two banks unless noted:
+  - *1. Fused against unfused, T = 1.* The expand layer runs the same way in both modes, so the whole block saves less.
+
+    | Block | Pair: bytes | Pair: cycles | Array utilization | Whole block: bytes | Whole block: cycles | Pair, batch of 8: bytes |
+    |---|---|---|---|---|---|---|
+    | Early | −59.8% | −39.6% | 37% → 61% | −44.2% | −25.1% | −60.0% |
+    | Middle | −53.3% | −20.0% | 44% → 55% | −37.8% | −11.3% | −59.1% |
+    | Late | −19.5% | −4.2% | 41% → 42% | −13.5% | −2.8% | −47.6% |
+
+    The batch of 8 is calculated from the measured run, not simulated: 8 times the activations, and the weights loaded once. The RTL reloads the weights for every job, so it cannot do this yet. Fusion removes 60% of the activation bytes in all three pairs; the weights dilute it, and a batch dilutes it less.
+  - *2. Tile height.* The bytes do not depend on T. From T = 1 to 7 the fused pair takes 6.8%, 24.5% and 40.5% fewer cycles (early, middle, late), for 136.5 BRAM36 instead of 90. T = 4 has most of it: 6.8%, 21.4% and 34.1%, for 112.5.
+  - *3. The second bank* saves 19.0%, 9.7% and 2.1% of the fused pair's cycles at T = 1, for 2 BRAM36, and 16.6%, 5.0% and nothing at T = 7, for 13.5.
+  - *4. Equal memory.* An unfused design without a fusion buffer can afford taller tiles. Against the fused design at T = 4 (112.5 BRAM36), the unfused one at T = 7 (109.5) needs more cycles in the early and middle blocks (fused: −39.0% and −15.8%) but fewer in the late one (fused: +7.0%; +15.5% for T = 2 against T = 4). The late block's fused pair still moves 19.5% fewer bytes.
+  - *5. Slower DRAM, T = 1.* With 75% of the requests refused, fusion saves 50.6%, 32.7% and 7.8% of the cycles, instead of 39.6%, 20.0% and 4.2%.
+  - The BRAM36 of T = 2, of one bank and of no fusion buffer are counted from the memories' depths, not synthesized. The same count gives the synthesis results at T = 1, 4 and 7 with two banks.
 
 #### Step 12. Vivado synthesis
 
@@ -330,6 +354,7 @@ pip install -r requirements.txt
 #### Step 13. Model validation and whole-network study
 
 - **What:** the analytical model's error against the RTL byte counters, fusion groups under several BRAM budgets, pair versus whole-block fusion, and the equal-memory unfused baseline.
+  - *Changed on 30 Dec 2026:* the equal-memory baseline of the three blocks moved to Step 11, where it is measured in RTL.
 - **How:** calibrate the model's re-fetch factors against the measurements, then generate the plots for MobileNetV2 and ResNet-18. Also check the model's skip-tensor buffer rule (one tile per bypassed layer), which is an estimate, against the RTL.
 - **Done when:** the model error is reported and the whole-network figures are generated.
 
