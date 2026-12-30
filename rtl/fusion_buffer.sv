@@ -1,6 +1,6 @@
 // Fusion buffer: BANKS banks of WORDS 64-bit words between the depthwise engine and the systolic
-// array. A bank holds one tile of the depthwise output: with one-row tiles, one output row, in the
-// order of the memory images (pixel, then channel group). The buffer knows nothing of rows, pixels
+// array. A bank holds one tile of the depthwise output, in the order of the memory images (row,
+// pixel, then channel group). The buffer knows nothing of rows, pixels
 // or groups; the controller supplies the addresses.
 //
 // The banks go from the fill side to the drain side and back, one tile at a time, like the entries
@@ -16,8 +16,9 @@
 // does not stop in the middle of a tile: the engines have no backpressure, so the controller
 // checks the flag before it starts one.
 //
-// The banks are one memory, with the bank in the top address bit. Its read is registered, as in
-// block RAM, so a read in the cycle after fill_done already sees the tile's last word.
+// Each bank is a memory of its own, so WORDS need not be a power of two. The reads are registered, as
+// in block RAM, so a read in the cycle after fill_done already sees the tile's last word, and the
+// bank of a read is kept for that cycle.
 module fusion_buffer #(
     parameter int BANKS = 2,             // 1 or 2
     parameter int WORDS = 1024,          // per bank
@@ -37,8 +38,6 @@ module fusion_buffer #(
     output logic [63:0] rdata,
     input logic drain_done
 );
-    localparam int MEMORY_BITS = $clog2(BANKS * WORDS);
-
     if (BANKS != 1 && BANKS != 2) begin : check
         $error("fusion_buffer: BANKS must be 1 or 2");
     end
@@ -60,10 +59,20 @@ module fusion_buffer #(
             full <= full + 2'(fill_done) - 2'(drain_done);
         end
 
-    // With one bank, the cast drops the bank bit.
-    ram #(.WIDTH(64), .DEPTH(BANKS * WORDS)) banks (
-        .clk, .we, .waddr(MEMORY_BITS'({fill_bank, waddr})), .wdata,
-        .raddr(MEMORY_BITS'({drain_bank, raddr})), .rdata);
+    logic [63:0] bank_rdata [2];
+    logic read_bank;
+
+    always_ff @(posedge clk) read_bank <= drain_bank;
+    assign rdata = bank_rdata[read_bank];
+
+    for (genvar b = 0; b < 2; b++) begin : banks
+        if (b < BANKS) begin : used
+            ram #(.WIDTH(64), .DEPTH(WORDS)) bank (
+                .clk, .we(we && fill_bank == 1'(b)), .waddr, .wdata, .raddr, .rdata(bank_rdata[b]));
+        end else begin : unused
+            assign bank_rdata[b] = '0;
+        end
+    end
 
 `ifndef SYNTHESIS
     // The controller must keep to the hand-off: a side uses a bank only while it holds it.

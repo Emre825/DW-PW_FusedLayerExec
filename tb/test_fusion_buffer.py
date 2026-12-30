@@ -1,4 +1,5 @@
-"""Tests of the fusion buffer (rtl/fusion_buffer.sv), built with one bank and with two.
+"""Tests of the fusion buffer (rtl/fusion_buffer.sv), built with one bank and with two, for tiles of
+one row (banks of 1,024 words) and of seven (7,168 words, not a power of two).
 
 A writer and a reader use the buffer the way the depthwise engine and the systolic array do: the
 writer fills tiles, and the reader reads each tile one or more times, both at any addresses and in
@@ -14,11 +15,11 @@ from collections import Counter
 import cocotb
 import pytest
 from cocotb.clock import Clock
-from cocotb.triggers import ClockCycles, FallingEdge
+from cocotb.triggers import ClockCycles, FallingEdge, Timer
 
 from tb.sim import simulate
 
-WORDS = 1024  # words per bank, the module's default
+WORDS = int(os.environ.get("WORDS", 1024))  # words per bank of the build
 
 
 def banks() -> int:
@@ -108,14 +109,17 @@ async def run(dut, tiles: list[tuple], write_gaps: float, read_gaps: float, rng)
         flags = int(dut.fill_ready.value), int(dut.drain_ready.value)
         assert flags == (int(full < banks()), int(full > 0)), \
             f"cycle {cycle}: (fill_ready, drain_ready) = {flags} with {full} full banks"
+        w, r = fill.send(flags[0]), drain.send(flags[1])
+        done = w is None and r is None
+        w, r = w or write_idle(), r or read_idle()
+        apply(w | r)
+        # The word read in the previous cycle must not depend on this cycle's address.
+        await Timer(1, unit="ns")
         if expect is not None:
             got = dut.rdata.value.to_unsigned()
             assert got == expect, f"cycle {cycle}: read {got:016x}, want {expect:016x}"
-        w, r = fill.send(flags[0]), drain.send(flags[1])
-        if w is None and r is None:
+        if done:
             return events
-        w, r = w or write_idle(), r or read_idle()
-        apply(w | r)
         events["overlap"] += w["we"] and full > 0
         events["same_cycle"] += w["fill_done"] and r["drain_done"]
         events["read_after_fill"] += r["expect"] is not None and previous.get("filled_empty", False)
@@ -172,7 +176,8 @@ async def random_gaps(dut):
     assert bool(events["overlap"]) == (banks() == 2)
 
 
+@pytest.mark.parametrize("words", (1024, 7168))
 @pytest.mark.parametrize("bank_count", (1, 2))
-def test_fusion_buffer(bank_count):
-    simulate("fusion_buffer", ["ram.sv", "fusion_buffer.sv"], "tb.test_fusion_buffer", {"BANKS": str(bank_count)},
-             parameters={"BANKS": bank_count})
+def test_fusion_buffer(bank_count, words):
+    simulate("fusion_buffer", ["ram.sv", "fusion_buffer.sv"], "tb.test_fusion_buffer",
+             {"BANKS": str(bank_count), "WORDS": str(words)}, parameters={"BANKS": bank_count, "WORDS": words})

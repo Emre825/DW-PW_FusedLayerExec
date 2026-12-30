@@ -5,10 +5,12 @@
 //
 // Input: a stream of 64-bit words, one in every cycle in which in_valid is high, in the formats
 // of sw/fusion.py.
-//   - A weight word (in_weight = 1) is one row of an 8x8 weight tile: byte j is the weight of
-//     column j. A tile is eight weight words, rows 0 to 7 in order.
-//   - A pixel word (in_weight = 0) holds eight input channels of one pixel: byte k goes to row k.
-//     in_pixel, in_first and in_last tell the accumulators what to do with its sums.
+//   - A weight word (in_weight = 1, on in_tile) is one row of an 8x8 weight tile: byte j is the weight
+//     of column j. A tile is eight weight words, rows 0 to 7 in order.
+//   - A pixel word (in_weight = 0, on in_data) holds eight input channels of one pixel: byte k goes to
+//     row k. in_pixel, in_first and in_last tell the accumulators what to do with its sums.
+// The two kinds have a port each, so that the weights' multiplexer is not in the path of the pixels,
+// which reach the first PE in the same cycle. Each port is ignored in the other's cycles.
 // A pass is one tile followed by the pixels that use it, so a pass of n pixels takes n + 8
 // cycles. The next pass may follow at once, and idle cycles may come anywhere.
 //
@@ -29,7 +31,8 @@ module systolic_array #(
     input logic rst,
     input logic in_valid,
     input logic in_weight,
-    input logic [63:0] in_data,
+    input logic [63:0] in_tile,                 // weight words
+    input logic [63:0] in_data,                 // pixel words
     input logic [$clog2(PIXELS)-1:0] in_pixel,  // pixel words: accumulator entry
     input logic in_first,                       // pixel words: first pass of the output group
     input logic in_last,                        // pixel words: last pass of the output group
@@ -52,7 +55,7 @@ module systolic_array #(
         else if (in_valid && in_weight) row <= row + 3'd1;
 
     delay #(.WIDTH(68), .CYCLES(WEIGHT_WAIT)) weight_wait (
-        .clk, .rst, .in({in_valid && in_weight, row, in_data}), .out(waited));
+        .clk, .rst, .in({in_valid && in_weight, row, in_tile}), .out(waited));
     assign {load, load_row, load_data} = waited;
 
     // The PE grid. a[k][j] is the activation entering row k at column j, and p[k][j] the partial

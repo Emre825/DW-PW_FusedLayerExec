@@ -2,6 +2,7 @@
 // count of the cycles in which the accelerator is busy.
 module accelerator_tb #(
     parameter int LATENCY = 32,     // DRAM read latency
+    parameter int TILE_ROWS = 1,    // output rows of a tile
     parameter int FUSION_BANKS = 2  // banks of the fusion buffer, 1 or 2
 ) (
     input logic clk,
@@ -20,7 +21,7 @@ module accelerator_tb #(
     logic [1:0] rd_stream;
     logic [63:0] rsp_data, wr_data;
 
-    accelerator #(.FUSION_BANKS(FUSION_BANKS)) accelerator (
+    accelerator #(.TILE_ROWS(TILE_ROWS), .FUSION_BANKS(FUSION_BANKS)) accelerator (
         .clk, .rst, .job_valid, .job_ready, .job_data, .busy,
         .rd_valid, .rd_ready, .rd_addr, .rd_stream, .rsp_valid, .rsp_data,
         .wr_valid, .wr_ready, .wr_addr, .wr_data);

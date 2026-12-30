@@ -54,6 +54,7 @@ def words(layer: QLayer, x: np.ndarray, gaps: float = 0.0, seed: int = 0) -> lis
 async def run(dut, cycles: list[tuple]) -> list[tuple[int, list[int]]]:
     """After a reset, apply one input per cycle and return the cycle and the eight sums of every
     output. The test has started the clock."""
+    rng = random.Random(0)
     dut.rst.value = 1
     await ClockCycles(dut.clk, 3)
     outputs = []
@@ -66,8 +67,11 @@ async def run(dut, cycles: list[tuple]) -> list[tuple[int, list[int]]]:
             value = dut.out_sums.value.to_unsigned()
             sums = [(value >> 32 * j) & 0xFFFF_FFFF for j in range(8)]
             outputs.append((cycle, [s - 2**32 if s >= 2**31 else s for s in sums]))
-        (dut.in_valid.value, dut.in_weight.value, dut.in_data.value,
-         dut.in_pixel.value, dut.in_first.value, dut.in_last.value) = word
+        (dut.in_valid.value, dut.in_weight.value,
+         dut.in_pixel.value, dut.in_first.value, dut.in_last.value) = word[:2] + word[3:]
+        # A word goes to the port of its kind; the other port carries noise.
+        noise = rng.getrandbits(64)
+        dut.in_tile.value, dut.in_data.value = (word[2], noise) if word[1] else (noise, word[2])
     return outputs
 
 async def check(dut, layer: QLayer, x: np.ndarray, gaps: float = 0.0) -> None:

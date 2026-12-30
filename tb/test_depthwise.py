@@ -1,7 +1,8 @@
 """Tests of the depthwise engine (rtl/depthwise.sv) against the reference model.
 
-A layer is run the way the controller runs it: one output row at a time, and for each group of 8
-channels one pass: the group's 9 tap words, then the columns of the window's three input rows.
+A layer is run the way the controller runs it: one tile of output rows at a time, and for each group
+of 8 channels one pass: the group's 9 tap words, then for each row of the tile the columns of the
+window's three input rows.
 The words come from the image functions of sw/fusion.py, and the expected sums from
 sw/reference.py. Words that the engine must replace by padding carry noise.
 """
@@ -32,9 +33,10 @@ def out_size(n: int, stride: int) -> int:
     return (n - 1) // stride + 1
 
 
-def words(layer: QLayer, x: np.ndarray, rows: range | None = None, gaps: float = 0.0, seed: int = 0) -> list[tuple]:
+def words(layer: QLayer, x: np.ndarray, rows: range | None = None, gaps: float = 0.0, seed: int = 0,
+          tile: int = 1) -> list[tuple]:
     """Input of every cycle that computes the output `rows` (all by default) of `layer` on the
-    int8 tensor x (c, h, w). Before each word, idle cycles follow one another with probability `gaps`."""
+    int8 tensor x (c, h, w), in tiles of `tile` rows. Before each word, idle cycles follow one another with probability `gaps`."""
     c, h, w = x.shape
     s = layer.stride
     groups = c // 8
@@ -49,20 +51,22 @@ def words(layer: QLayer, x: np.ndarray, rows: range | None = None, gaps: float =
             cycles.append(IDLE)
         cycles.append(word)
 
-    for r in rows or range(out_size(h, s)):
-        mid = s * r
+    rows = rows or range(out_size(h, s))
+    for start in range(rows.start, rows.stop, tile):
         for g in range(groups):
             for t in range(9):
                 send((1, 1, int(taps[g, t]), 0, 0, 0, 0, 0))
-            for col in range(last + 1):
-                column, pad_rows = 0, 0
-                for i, row in enumerate((mid - 1, mid, mid + 1)):
-                    inside = 0 <= row < h and col < w
-                    word = int(pixels[row, col, g]) if inside else rng.getrandbits(64)
-                    column |= word << 64 * i
-                    pad_rows |= (not 0 <= row < h) << i
-                emit = col >= 1 if s == 1 else col % 2 == 1
-                send((1, 0, rng.getrandbits(64), column, int(col == 0), int(col == w), pad_rows, int(emit)))
+            for r in range(start, min(start + tile, rows.stop)):
+                mid = s * r
+                for col in range(last + 1):
+                    column, pad_rows = 0, 0
+                    for i, row in enumerate((mid - 1, mid, mid + 1)):
+                        inside = 0 <= row < h and col < w
+                        word = int(pixels[row, col, g]) if inside else rng.getrandbits(64)
+                        column |= word << 64 * i
+                        pad_rows |= (not 0 <= row < h) << i
+                    emit = col >= 1 if s == 1 else col % 2 == 1
+                    send((1, 0, rng.getrandbits(64), column, int(col == 0), int(col == w), pad_rows, int(emit)))
     return cycles
 
 
@@ -87,19 +91,21 @@ async def run(dut, z_pad: int, cycles: list[tuple]) -> list[tuple[int, list[int]
     return outputs
 
 
-async def check(dut, layer: QLayer, x: np.ndarray, rows: range | None = None, gaps: float = 0.0) -> None:
+async def check(dut, layer: QLayer, x: np.ndarray, rows: range | None = None, gaps: float = 0.0,
+                tile: int = 1) -> None:
     """Compute the output `rows` of `layer` on x and compare every output, and the cycle it
     appears in, with the reference."""
-    cycles = words(layer, x, rows, gaps)
+    cycles = words(layer, x, rows, gaps, tile=tile)
     outputs = await run(dut, layer.z_in, cycles)
     emitted = [cycle for cycle, (valid, weight, *_, emit) in enumerate(cycles) if valid and not weight and emit]
     assert [cycle for cycle, _ in outputs] == [cycle + LATENCY for cycle in emitted]
-    # The reference's sums in the same order: row, group, pixel; 8 channels per output.
+    # The reference's sums in the same order: tile, group, row, pixel; 8 channels per output.
     sums = accumulate(layer, x)
     if rows is not None:
         sums = sums[:, rows.start:rows.stop]
     c, h, w = sums.shape
-    want = sums.reshape(c // 8, 8, h, w).transpose(2, 0, 3, 1).reshape(-1, 8)
+    want = np.concatenate([sums[:, r:r + tile].reshape(c // 8, 8, -1).transpose(0, 2, 1).reshape(-1, 8)
+                           for r in range(0, h, tile)])
     assert np.array_equal(np.array([s for _, s in outputs]), want)
 
 
@@ -144,6 +150,19 @@ async def back_to_back_passes(dut):
     layer, x = random_layer(np.random.default_rng(3), 144, 3, 56, 1)
     assert len(words(layer, x)) == 3 * 18 * (9 + 57)
     await check(dut, layer, x)
+
+
+@cocotb.test()
+async def tiles(dut):
+    """Several rows for each load of the taps: tiles of 4 and of 7 rows, the last one shorter, at both
+    strides, with and without idle cycles."""
+    Clock(dut.clk, 10, unit="ns").start()
+    rng = np.random.default_rng(5)
+    for tile in (4, 7):
+        for stride in (1, 2):
+            layer, x = random_layer(rng, 16, 17, 5, stride)
+            await check(dut, layer, x, tile=tile)
+            await check(dut, layer, x, gaps=0.3, tile=tile)
 
 
 @cocotb.test()

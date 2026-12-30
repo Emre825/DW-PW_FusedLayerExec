@@ -7,22 +7,26 @@
 // ready: the accelerator always takes them. rd_stream names what a read is for (0 weights,
 // 1 parameters, 2 input, 3 skip), so that the memory model can count bytes by kind.
 //
-// Buffers, sized for the MobileNetV2 blocks run in RTL (ROADMAP.md, "RTL sizing"):
+// Buffers, sized for the MobileNetV2 blocks run in RTL (ROADMAP.md, "RTL sizing"). Rows are counted for
+// the widest block; jobs run in tiles of TILE_ROWS output rows (T below):
 //   weights        WEIGHT_WORDS words, block RAM      the late block's project layer, 960 -> 320
 //   dw weights     DW_WEIGHT_WORDS words, block RAM   the late block's depthwise layer, 960 channels
 //   parameters     PARAM_ROWS rows of 8 records       the late block's 960 expand and depthwise
 //                  for each engine, LUTRAM, read in   channels
 //                  the cycle of its address
-//   line buffer    3 slots of ROW_WORDS words,        the early block, 56 pixels x 144 channels; a
-//                  block RAM                          pointwise job's input row is slot 0
-//   skip row       SKIP_WORDS words, LUTRAM,          the early block, 56 pixels x 24 channels
-//                  read in the cycle of its address
-//   output row     ROW_WORDS words, block RAM         the early block, 56 pixels x 144 channels;
-//                                                     written by the array's post-processing unit
-//   fusion buffer  FUSION_BANKS banks of ROW_WORDS    the early block, 56 pixels x 144 channels;
-//                  words, block RAM                   written by the depthwise engine's unit, read
+//   line buffer    3 slots of SLOT_ROWS rows of       the early block, 56 pixels x 144 channels: the
+//                  ROW_WORDS words, block RAM         T + 2 input rows of a depthwise tile, or the T
+//                                                     of a pointwise one
+//   skip tile      T rows of SKIP_WORDS words,        the early block, 56 pixels x 24 channels
+//                  LUTRAM, read in the cycle of
+//                  its address
+//   output tile    T rows of ROW_WORDS words,         the early block, 56 pixels x 144 channels;
+//                  block RAM                          written by the array's post-processing unit
+//   fusion buffer  FUSION_BANKS banks of T rows of    the early block, 56 pixels x 144 channels;
+//                  ROW_WORDS words, block RAM         written by the depthwise engine's unit, read
 //                                                     by the array (fused) or the write engine
 module accelerator #(
+    parameter int TILE_ROWS = 1,          // output rows of a tile
     parameter int PIXELS = 56,
     parameter int WEIGHT_WORDS = 38400,   // 307,200 bytes
     parameter int DW_WEIGHT_WORDS = 1080, // 8,640 bytes
@@ -48,25 +52,31 @@ module accelerator #(
     output logic [31:0] wr_addr,
     output logic [63:0] wr_data
 );
-    localparam int PIXEL_BITS = $clog2(PIXELS);
+    localparam int SLOT_ROWS = (TILE_ROWS + 4) / 3;  // (TILE_ROWS + 2) / 3, rounded up
+    localparam int SLOT_WORDS = SLOT_ROWS * ROW_WORDS;
+    localparam int TILE_WORDS = TILE_ROWS * ROW_WORDS;
+    localparam int PIXEL_BITS = $clog2(TILE_ROWS * PIXELS);
     localparam int WEIGHT_BITS = $clog2(WEIGHT_WORDS);
     localparam int DW_WEIGHT_BITS = $clog2(DW_WEIGHT_WORDS);
-    localparam int ROW_BITS = $clog2(ROW_WORDS);
-    localparam int SKIP_BITS = $clog2(SKIP_WORDS);
+    localparam int SLOT_BITS = $clog2(SLOT_WORDS);
+    localparam int TILE_BITS = $clog2(TILE_WORDS);
+    localparam int SKIP_BITS = $clog2(TILE_ROWS * SKIP_WORDS);
     localparam int GROUP_BITS = $clog2(PARAM_ROWS);
 
     // The controller's other ports, connected by name (.*)
     logic weight_we, dw_weight_we, param_we, dw_param_we, skip_we;
     logic [15:0] load_index;
     logic [2:0] line_we;
-    logic [ROW_BITS-1:0] line_waddr, line_raddr, output_waddr, output_raddr, fusion_waddr, fusion_raddr;
+    logic [SLOT_BITS-1:0] line_waddr;
+    logic [2:0][SLOT_BITS-1:0] line_raddr;
+    logic [TILE_BITS-1:0] output_waddr, output_raddr, fusion_waddr, fusion_raddr;
     logic fused, fill_ready, fusion_fill_done, fusion_drain_done;
     logic feed_valid, feed_weight, feed_first, feed_last;
     logic [WEIGHT_BITS-1:0] weight_raddr;
     logic [PIXEL_BITS-1:0] feed_pixel;
     logic dw_feed_valid, dw_feed_weight, dw_feed_first, dw_feed_pad, dw_feed_emit;
     logic [DW_WEIGHT_BITS-1:0] dw_weight_raddr;
-    logic [1:0] top_slot;
+    logic [1:0] line_slot;
     logic [2:0] pad_rows;
     logic sums_valid, post_valid, dw_sums_valid, dw_post_valid;
     logic [GROUP_BITS-1:0] param_raddr, dw_param_raddr;
@@ -78,7 +88,7 @@ module accelerator #(
     logic [5:0] skip_shift;
 
     controller #(
-        .PIXELS(PIXELS), .WEIGHT_WORDS(WEIGHT_WORDS), .DW_WEIGHT_WORDS(DW_WEIGHT_WORDS),
+        .TILE_ROWS(TILE_ROWS), .PIXELS(PIXELS), .WEIGHT_WORDS(WEIGHT_WORDS), .DW_WEIGHT_WORDS(DW_WEIGHT_WORDS),
         .ROW_WORDS(ROW_WORDS), .SKIP_WORDS(SKIP_WORDS), .PARAM_ROWS(PARAM_ROWS)
     ) controller (.*);
 
@@ -107,26 +117,30 @@ module accelerator #(
         .clk, .we(dw_weight_we), .waddr(load_index[DW_WEIGHT_BITS-1:0]), .wdata(rsp_data),
         .raddr(dw_weight_raddr), .rdata(dw_weight_rdata));
 
-    // Line buffer: three slots, read at the same address.
+    // Line buffer: three slots, which supply the three rows of a window in the same cycle. The slot of the
+    // row being read waits a cycle for the words.
     logic [63:0] line_rdata [3];
+    logic [1:0] line_slot_read;
+
+    always_ff @(posedge clk) line_slot_read <= line_slot;
 
     for (genvar s = 0; s < 3; s++) begin : lines
-        ram #(.WIDTH(64), .DEPTH(ROW_WORDS)) slot (
+        ram #(.WIDTH(64), .DEPTH(SLOT_WORDS)) slot (
             .clk, .we(line_we[s]), .waddr(line_waddr), .wdata(rsp_data),
-            .raddr(line_raddr), .rdata(line_rdata[s]));
+            .raddr(line_raddr[s]), .rdata(line_rdata[s]));
     end
 
-    // Output row, of the array
-    ram #(.WIDTH(64), .DEPTH(ROW_WORDS)) outputs (
+    // Output tile, of the array
+    ram #(.WIDTH(64), .DEPTH(TILE_WORDS)) outputs (
         .clk, .we(post_valid), .waddr(output_waddr), .wdata(post_data),
         .raddr(output_raddr), .rdata(output_rdata));
 
-    // Fusion buffer: the depthwise engine's output rows, read by the array in a fused job and by the
+    // Fusion buffer: the depthwise engine's output tiles, read by the array in a fused job and by the
     // write engine in a depthwise job. Only the depthwise engine waits for its flag: by the
-    // controller's schedule, a row is always complete when its reads start.
+    // controller's schedule, a tile is always complete when its reads start.
     logic drain_ready;
 
-    fusion_buffer #(.BANKS(FUSION_BANKS), .WORDS(ROW_WORDS)) fusion (
+    fusion_buffer #(.BANKS(FUSION_BANKS), .WORDS(TILE_WORDS)) fusion (
         .clk, .rst,
         .fill_ready, .we(dw_post_valid), .waddr(fusion_waddr), .wdata(dw_post_data), .fill_done(fusion_fill_done),
         .drain_ready, .raddr(fusion_raddr), .rdata(fusion_rdata), .drain_done(fusion_drain_done));
@@ -146,8 +160,8 @@ module accelerator #(
         .clk, .we(dw_param_we), .index(load_index[GROUP_BITS+2:0]), .wdata(rsp_data),
         .raddr(dw_param_raddr), .rdata(dw_params));
 
-    // Skip row
-    logic [63:0] skip_mem [SKIP_WORDS];
+    // Skip tile
+    logic [63:0] skip_mem [TILE_ROWS * SKIP_WORDS];
     logic [63:0] skip_word;
 
     always_ff @(posedge clk)
@@ -164,11 +178,11 @@ module accelerator #(
         .clk, .rst,
         .in({feed_valid, feed_weight, feed_first, feed_last, feed_pixel}),
         .out({in_valid, in_weight, in_first, in_last, in_pixel}));
-    assign in_data = in_weight ? weight_rdata : fused ? fusion_rdata : line_rdata[0];
+    assign in_data = fused ? fusion_rdata : line_rdata[line_slot_read];
 
-    systolic_array #(.PIXELS(PIXELS)) array (
+    systolic_array #(.PIXELS(TILE_ROWS * PIXELS)) array (
         .clk, .rst,
-        .in_valid, .in_weight, .in_data, .in_pixel, .in_first, .in_last,
+        .in_valid, .in_weight, .in_tile(weight_rdata), .in_data, .in_pixel, .in_first, .in_last,
         .out_valid(sums_valid), .out_sums(sums));
 
     postprocess post (
@@ -178,23 +192,24 @@ module accelerator #(
         .out_valid(post_valid), .out_data(post_data));
 
     // Depthwise engine input: the controls wait one cycle for the words read from the buffers. The
-    // slots hold the window's rows in turn: the top row is in slot top_slot, the next ones follow.
+    // slots hold the window's rows in turn: the top row is in slot line_slot, the next ones follow.
     logic dw_in_valid, dw_in_weight, dw_in_first, dw_in_pad, dw_in_emit;
+    logic [2:0] dw_in_pad_rows;
     logic [2:0][63:0] window_rows;
     logic [7:0][31:0] dw_sums;
 
-    delay #(.WIDTH(5), .CYCLES(1)) dw_feed (
+    delay #(.WIDTH(8), .CYCLES(1)) dw_feed (
         .clk, .rst,
-        .in({dw_feed_valid, dw_feed_weight, dw_feed_first, dw_feed_pad, dw_feed_emit}),
-        .out({dw_in_valid, dw_in_weight, dw_in_first, dw_in_pad, dw_in_emit}));
+        .in({dw_feed_valid, dw_feed_weight, dw_feed_first, dw_feed_pad, dw_feed_emit, pad_rows}),
+        .out({dw_in_valid, dw_in_weight, dw_in_first, dw_in_pad, dw_in_emit, dw_in_pad_rows}));
 
     always_comb
-        for (int i = 0; i < 3; i++) window_rows[i] = line_rdata[(32'(top_slot) + i) % 3];
+        for (int i = 0; i < 3; i++) window_rows[i] = line_rdata[(32'(line_slot_read) + i) % 3];
 
     depthwise dw_engine (
         .clk, .rst,
         .in_valid(dw_in_valid), .in_weight(dw_in_weight), .in_tap(dw_weight_rdata), .in_rows(window_rows),
-        .in_first(dw_in_first), .in_pad_column(dw_in_pad), .in_pad_row(pad_rows), .in_emit(dw_in_emit),
+        .in_first(dw_in_first), .in_pad_column(dw_in_pad), .in_pad_row(dw_in_pad_rows), .in_emit(dw_in_emit),
         .z_pad, .out_valid(dw_sums_valid), .out_sums(dw_sums));
 
     // A depthwise layer has no residual: the skip inputs are tied off, and synthesis removes them.
