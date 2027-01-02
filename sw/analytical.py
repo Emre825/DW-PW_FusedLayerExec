@@ -178,12 +178,14 @@ class Network:
 
     def supported(self, start: int, stop: int, groups: str) -> bool:
         """Whether layers[start:stop] may form a group: "unfused" allows single layers only,
-        "rtl" also depthwise->pointwise pairs, and "any" every run of layers."""
+        "rtl" also depthwise->pointwise pairs, "block" also these pairs with the pointwise (expand)
+        layer before them, and "any" every run of layers."""
         if groups == "any" or stop - start == 1:
             return True
-        pair = (stop - start == 2 and self.layers[start].kind == "dw"
-                and self.layers[start + 1].kind == "pw" and self.src[start + 1] == start)
-        return groups == "rtl" and pair
+        kinds = tuple(l.kind for l in self.layers[start:stop])
+        chain = all(self.src[i] == i - 1 for i in range(start + 1, stop))
+        return chain and kinds in {"unfused": (), "rtl": (("dw", "pw"),),
+                                   "block": (("dw", "pw"), ("pw", "dw", "pw"))}[groups]
 
     def select(self, budget: float, groups: str = "rtl", banks: int = 2) -> list[Group]:
         """Split the network into groups of least total traffic, each within `budget` bytes (Eq. 5)."""

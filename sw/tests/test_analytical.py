@@ -159,11 +159,15 @@ def test_supported_groups(mobilenet):
     assert not mobilenet.supported(dw - 1, dw + 1, "rtl")  # pointwise->depthwise
     assert not mobilenet.supported(dw + 1, dw + 3, "rtl")  # pointwise->pointwise
     assert not mobilenet.supported(dw - 1, dw + 2, "rtl") and mobilenet.supported(dw - 1, dw + 2, "any")
+    # A whole block, with its expand layer; not its first two layers, nor the layer after it.
+    assert mobilenet.supported(dw - 1, dw + 2, "block") and mobilenet.supported(dw, dw + 2, "block")
+    assert not mobilenet.supported(dw - 1, dw + 1, "block") and not mobilenet.supported(dw - 1, dw + 3, "block")
     # A depthwise layer followed by something else, or by a pointwise layer that reads another tensor.
     for change in ({"kind": "conv"}, {"src": mobilenet.layers[dw - 1].name}):
         layers = list(mobilenet.layers)
         layers[dw + 1] = replace(layers[dw + 1], **change)
         assert not Network(layers).supported(dw, dw + 2, "rtl")
+        assert not Network(layers).supported(dw - 1, dw + 2, "block")
 
 
 def test_unfused_selection(mobilenet):
@@ -182,6 +186,19 @@ def test_rtl_selection_fuses_every_pair_when_memory_allows(mobilenet):
     assert total(unfused).weights == total(fused).weights
 
 
+def test_block_selection_fuses_every_block_when_memory_allows(mobilenet, resnet):
+    fused = mobilenet.select(inf, "block")
+    # The stem, 17 blocks (the first has no expand layer) and the last pointwise layer.
+    assert [g.stop - g.start for g in fused] == [1, 2] + [3] * 16 + [1]
+    # Every block saves the round trips of its expand and depthwise outputs, and a residual block also
+    # the read of its skip tensor, which is the block's input.
+    inner = sum(l.cout * l.hout * l.wout for l, after in zip(mobilenet.layers, mobilenet.layers[1:])
+                if l.kind == "dw" or after.kind == "dw") - mobilenet.layers[0].cout * 112 * 112
+    skips = sum(l.cout * l.hout * l.wout for l in mobilenet.layers if l.residual)
+    assert total(mobilenet.select(inf, "unfused")).activations - total(fused).activations == 2 * inner + skips
+    assert all(g.stop == g.start + 1 for g in resnet.select(inf, "block"))  # no depthwise layers
+
+
 def test_any_selection_with_unlimited_memory_is_one_group(mobilenet, resnet):
     for net in (mobilenet, resnet):
         (group,) = net.select(inf, "any")
@@ -190,7 +207,7 @@ def test_any_selection_with_unlimited_memory_is_one_group(mobilenet, resnet):
         assert group.traffic.weights == sum(map(weight_bytes, net.layers))
 
 
-@pytest.mark.parametrize("groups", ["rtl", "any"])
+@pytest.mark.parametrize("groups", ["rtl", "block", "any"])
 def test_selection_is_optimal(mobilenet, groups):
     """Compare the dynamic program with an exhaustive search on the first ten layers."""
     net = Network(mobilenet.layers[:10])

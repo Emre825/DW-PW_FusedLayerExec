@@ -29,14 +29,15 @@ The main workload is MobileNetV2 and the target device is a Xilinx Zynq-7020 (XC
 | 10.5 | Tile height as an RTL parameter | Depthwise and fusion | Done |
 | 11 | Block runs and experiments | Evaluation and report | Done |
 | 12 | Vivado synthesis | Evaluation and report | Done |
-| 13 | Model validation and whole-network study | Evaluation and report | Next |
-| 14 | Report and presentation | Evaluation and report | Planned |
+| 13 | Model validation and whole-network study | Evaluation and report | Done |
+| 14 | Report and presentation | Evaluation and report | Next |
 
 ## Decisions made
 
 - **Repository layout.** `sw/` holds the fusion pass, quantization, reference model and analytical model; `rtl/` the SystemVerilog; `tb/` the cocotb tests; `syn/` the Vivado scripts; `results/` the experiment outputs. `build/` holds the fusion pass's output and is not committed. Proposals and the final report live outside the repository.
   - *Added on 20 Dec 2026:* `syn/` also keeps the reports of every synthesis pass, one folder per pass (see Step 12).
   - *Added in Step 11:* `experiments/` holds the scripts that write the CSV files of `results/`.
+  - *Added in Step 13:* `results/figures/` holds the figures, each as a PDF for the report and as a PNG.
 - **Simulation host.** All Python and simulation work runs in Ubuntu 26.04 under WSL2. Vivado runs on Windows.
 - **Tool versions.** Python 3.14, Verilator 5.050 built from source, cocotb 2.1.0, PyTorch 2.9.0 (CPU), Vivado 2026.1. The Python packages are pinned in `requirements.txt`.
 - **Test flow.** pytest launches the simulations through cocotb's Python runner, so there are no Makefiles. Each file in `tb/` holds the cocotb tests of one module and a pytest test that builds the module and runs them (`tb/sim.py`). Verilator builds go to `~/.cache/dwpw/sim_build` in WSL, because GNU Make cannot build in a path that contains spaces. The untrained test model and its quantization are shared by the software and RTL tests through the root `conftest.py`. SystemVerilog that is only simulated, the DRAM model and testbench tops, lives in `tb/` next to the tests that use it.
@@ -45,6 +46,7 @@ The main workload is MobileNetV2 and the target device is a Xilinx Zynq-7020 (XC
 - **Integer arithmetic.** `sw/reference.py` is the contract that the RTL must match bit for bit. For each output value: sum the int8 × int8 products, add the int32 bias (the result fits in 32 bits), multiply by a per-channel multiplier below 2^15, shift right by a per-channel amount with ties rounded up, add the output zero-point, and saturate to int8. ReLU6 needs no logic of its own: a ReLU6 output has zero-point −128 and a range of at most 6, so the saturation performs it. A residual layer rescales the skip tensor with one multiplier and shift and adds it before the saturation. The stem convolution and the classifier stay in float.
 - **Calibration data.** 100 training images from Imagenette (320 px version), a public 10-class subset of ImageNet. The dataset lives in a `data/` folder next to the repository, not inside it; `python -m sw.quantize` downloads it there on first use (about 340 MB). Accuracy studies are out of scope; the images only set the activation ranges.
 - **Analytical model.** `sw/analytical.py` counts int8 activations and weights at one byte each, and one 8-byte parameter record (bias, requantization multiplier and shift) per output channel, kept on chip or re-fetched together with the weights. A group is a run of consecutive layers executed one full-width row tile at a time. Line buffers keep the overlapping rows, so no input is read twice. A group's weights are either kept on chip and read once, or re-fetched for every tile. Group selection has three settings: single layers only, depthwise→pointwise pairs as the RTL supports, or any run of layers. Memory budgets are counted in BRAM36 blocks of 4,096 bytes, of which the XC7Z020 has 140.
+  - *Added in Step 13:* a fourth setting, whole blocks: pairs, and a pair together with the expand layer before it. Why: "any run of layers" also fuses across blocks, so it does not show what fusing the whole inverted residual block brings.
 - **RTL sizing.** The tile height is one row (T = 1): with the weights on chip, traffic does not depend on T, and the buffers grow with it. The buffers are sized for the largest of the three blocks run in RTL (56×56, 14×14 and 7×7): a three-row depthwise line buffer of 24,192 bytes, one row of the skip tensor (1,344 bytes), two fusion-buffer banks of 8,192 bytes each, an output buffer of 8,192 bytes, accumulators for 56 pixels × 8 channels in int32 (1,792 bytes), a weight buffer of 307,200 bytes for the 7×7 block's pointwise layer, which alone is 75 BRAM36 blocks, and a separate weight memory of 8,640 bytes in the depthwise engine for the same block's depthwise layer (3 BRAM36 blocks). In a fused job both engines read their weights at the same time, so they do not share one memory. The two layers' parameter records (2,560 and 7,680 bytes) are not in block RAM but in parameter buffers of distributed RAM (see "Parameter buffers"). All depths are RTL parameters, so Step 11 can sweep the tile height.
   - *Added in Step 7:* an input row buffer of 8,192 bytes (2 BRAM36) for pointwise jobs. The array reads each input row once per output group, up to 40 times in the 7×7 block's project layer, so the row must stay on chip. Step 8 decides whether the depthwise line buffer is the same memory, grown to three rows. The skip row is LUTRAM, read in the cycle of its address like the parameter buffers.
   - *Decided in Step 8:* the depthwise line buffer is that input row buffer, grown to three slots of 1,024 words (6 BRAM36, 24,576 bytes). A pointwise job's input row goes to slot 0, and a depthwise job's input row i to slot i mod 3. Why: the engines never need the memory at the same time. An unfused job runs one engine, and in a fused job the array reads the fusion buffer. A separate line buffer would leave a slot idle in every job and cost 2 BRAM36 more.
@@ -381,7 +383,34 @@ pip install -r requirements.txt
 - **What:** the analytical model's error against the RTL byte counters, fusion groups under several BRAM budgets, pair versus whole-block fusion, and the equal-memory unfused baseline.
   - *Changed on 30 Dec 2026:* the equal-memory baseline of the three blocks moved to Step 11, where it is measured in RTL.
 - **How:** calibrate the model's re-fetch factors against the measurements, then generate the plots for MobileNetV2 and ResNet-18. Also check the model's skip-tensor buffer rule (one tile per bypassed layer), which is an estimate, against the RTL.
-- **Done when:** the model error is reported and the whole-network figures are generated.
+  - *Changed on 2 Jan 2027, the re-fetch factors:* there is nothing to calibrate. The RTL loads the weights and parameters once per job, so its re-fetch factor is always 1. The results in which the model re-fetches weights (budgets below 20 BRAM36 for MobileNetV2, up to 40 for ResNet-18, and a few whole-block and any-run plans above that, up to 52) are predictions that no measurement backs.
+  - *Changed on 2 Jan 2027, the skip-tensor rule:* the RTL can check it for a pair only, where one layer is bypassed. For whole blocks, three layers, it stays an estimate.
+  - *Added on 2 Jan 2027:* the cycles of the whole network, by the controller's formula.
+- **Done when:** the model error is reported and the whole-network figures are generated. Checked on 2 Jan 2027. Run from the repository root in WSL, all three in a few seconds; nothing is simulated, as the measurements are those of Steps 11 and 12. All 244 tests pass, two of them new, for the whole-block grouping:
+
+    ```bash
+    python -m experiments.validation   # results/validation_traffic.csv, validation_buffers.csv
+    python -m experiments.network      # results/network_traffic.csv, _groups.csv, _pairs.csv, _cycles.csv
+    python -m experiments.figures      # results/figures/, from the CSV files
+    ```
+
+- **Results:**
+  - *Model error, traffic: 0 bytes,* in every stream of the 72 rows measured in Step 11 (three blocks, pair and whole block, fused and unfused, four tile heights, one and two banks).
+  - *Model error, buffers:* the model's block RAM is within 1.2% of what synthesis reports, in eight of the nine configurations of Step 12. The rest is rounding: a row of the widest block has 1,008 words and the RTL gives it 1,024. At T = 2 the model is 5.1% too low, because the line buffer's three slots hold whole rows each, so 6 rows where the tile needs 4. The skip tensor's buffer, the weights, the parameters and the accumulators match exactly.
+  - *MobileNetV2, traffic per image,* and the smallest budget of the sweep (steps of 4 BRAM36) that reaches it:
+
+    | Fused | Traffic | Saving | Budget |
+    |---|---|---|---|
+    | nothing | 15.99 MB | | 20 BRAM36 |
+    | pairs (the RTL's mode) | 11.38 MB | −28.8% | 40 |
+    | whole blocks | 4.49 MB | −71.9% | 56 |
+    | any run of layers | 2.67 MB | −83.3% | 132 |
+
+    The weights and parameters are 2.33 MB of each, so activations fall from 13.66 MB to 9.06, 2.16 and 0.34 MB.
+  - *Where pairs pay off:* fusing saves 51–60% of the traffic of a stride-1 pair down to 14×14, 20–32% at stride 2 and 19–29% at 7×7. The first six of the 17 pairs give 68% of the whole saving and need at most 12.4 BRAM36 each, weights on chip. The three at 7×7 give 6% and need 50.6, 50.6 and 88.4. The budget of 40 above holds because the model streams those three pairs' weights through one tile of the whole image (38.7 BRAM36), which the RTL cannot do (see "Future work").
+  - *What the RTL can run:* 46 of the 51 depthwise and pointwise layers, and 15 of the 17 pairs; the two at 112×112 are too wide for its buffers. Those 15 pairs give 69% of the saving: 20.0% of the network's traffic instead of 28.8%.
+  - *ResNet-18* has no depthwise layers, so pairs and whole blocks save nothing. Fusing any run of layers saves 30.0% at 140 BRAM36 (17.63 to 12.33 MB), because 11.21 MB are weights.
+  - *Cycles of MobileNetV2 without its stem,* two banks, calculated with the formula that every simulation has matched. All 51 layers, as if the buffers were large enough for the five that do not fit: 9,149,142 unfused and 8,111,939 with every pair fused at T = 1 (−11.3%), 7,234,419 and 6,357,533 at T = 4 (−12.1%). The 46 layers that fit: −9.9% and −10.2%. The cycles fall less than the traffic, because the expand layers run the same way in both modes and the late pairs spend their time computing.
 
 #### Step 14. Report and presentation
 

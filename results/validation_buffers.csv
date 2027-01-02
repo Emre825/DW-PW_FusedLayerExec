@@ -1,0 +1,73 @@
+tile,banks,memory,unit,model,rtl,error
+1,0,line buffer,bytes,24192,24576,-0.0156
+1,0,fusion buffer,bytes,0,0,0.0
+1,0,output buffer,bytes,8064,8192,-0.0156
+1,0,weights,bytes,315840,315840,0.0
+1,0,skip tile,bytes,1344,1344,0.0
+1,0,parameters,bytes,15360,15360,0.0
+1,0,accumulators,bytes,1792,1792,0.0
+1,0,block RAM,BRAM36,85.0,86.0,-0.0118
+4,0,line buffer,bytes,48384,49152,-0.0156
+4,0,fusion buffer,bytes,0,0,0.0
+4,0,output buffer,bytes,32256,32768,-0.0156
+4,0,weights,bytes,315840,315840,0.0
+4,0,skip tile,bytes,5376,5376,0.0
+4,0,parameters,bytes,15360,15360,0.0
+4,0,accumulators,bytes,7168,7168,0.0
+4,0,block RAM,BRAM36,96.8,97.5,-0.0072
+7,0,line buffer,bytes,72576,73728,-0.0156
+7,0,fusion buffer,bytes,0,0,0.0
+7,0,output buffer,bytes,56448,57344,-0.0156
+7,0,weights,bytes,315840,315840,0.0
+7,0,skip tile,bytes,9408,9408,0.0
+7,0,parameters,bytes,15360,15360,0.0
+7,0,accumulators,bytes,12544,12544,0.0
+7,0,block RAM,BRAM36,108.6,109.5,-0.0081
+1,1,line buffer,bytes,24192,24576,-0.0156
+1,1,fusion buffer,bytes,8064,8192,-0.0156
+1,1,output buffer,bytes,8064,8192,-0.0156
+1,1,weights,bytes,315840,315840,0.0
+1,1,skip tile,bytes,1344,1344,0.0
+1,1,parameters,bytes,15360,15360,0.0
+1,1,accumulators,bytes,1792,1792,0.0
+1,1,block RAM,BRAM36,87.0,88.0,-0.0119
+7,1,line buffer,bytes,72576,73728,-0.0156
+7,1,fusion buffer,bytes,56448,57344,-0.0156
+7,1,output buffer,bytes,56448,57344,-0.0156
+7,1,weights,bytes,315840,315840,0.0
+7,1,skip tile,bytes,9408,9408,0.0
+7,1,parameters,bytes,15360,15360,0.0
+7,1,accumulators,bytes,12544,12544,0.0
+7,1,block RAM,BRAM36,122.4,123.0,-0.005
+1,2,line buffer,bytes,24192,24576,-0.0156
+1,2,fusion buffer,bytes,16128,16384,-0.0156
+1,2,output buffer,bytes,8064,8192,-0.0156
+1,2,weights,bytes,315840,315840,0.0
+1,2,skip tile,bytes,1344,1344,0.0
+1,2,parameters,bytes,15360,15360,0.0
+1,2,accumulators,bytes,1792,1792,0.0
+1,2,block RAM,BRAM36,88.9,90.0,-0.012
+2,2,line buffer,bytes,32256,49152,-0.3438
+2,2,fusion buffer,bytes,32256,32768,-0.0156
+2,2,output buffer,bytes,16128,16384,-0.0156
+2,2,weights,bytes,315840,315840,0.0
+2,2,skip tile,bytes,2688,2688,0.0
+2,2,parameters,bytes,15360,15360,0.0
+2,2,accumulators,bytes,3584,3584,0.0
+2,2,block RAM,BRAM36,96.8,102.0,-0.051
+4,2,line buffer,bytes,48384,49152,-0.0156
+4,2,fusion buffer,bytes,64512,65536,-0.0156
+4,2,output buffer,bytes,32256,32768,-0.0156
+4,2,weights,bytes,315840,315840,0.0
+4,2,skip tile,bytes,5376,5376,0.0
+4,2,parameters,bytes,15360,15360,0.0
+4,2,accumulators,bytes,7168,7168,0.0
+4,2,block RAM,BRAM36,112.5,112.5,0.0004
+7,2,line buffer,bytes,72576,73728,-0.0156
+7,2,fusion buffer,bytes,112896,114688,-0.0156
+7,2,output buffer,bytes,56448,57344,-0.0156
+7,2,weights,bytes,315840,315840,0.0
+7,2,skip tile,bytes,9408,9408,0.0
+7,2,parameters,bytes,15360,15360,0.0
+7,2,accumulators,bytes,12544,12544,0.0
+7,2,block RAM,BRAM36,136.2,136.5,-0.0024
