@@ -3,7 +3,7 @@
 module accelerator_tb #(
     parameter int LATENCY = 32,     // DRAM read latency
     parameter int TILE_ROWS = 1,    // output rows of a tile
-    parameter int FUSION_BANKS = 2  // banks of the fusion buffer, 1 or 2
+    parameter int FUSION_BANKS = 2  // banks of the fusion buffer, 1 or 2, or 0 for none
 ) (
     input logic clk,
     input logic rst,

@@ -1,0 +1,56 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
+| Date         : Sat Jan  2 13:07:05 2027
+| Host         : EMRE-PC running 64-bit major release  (build 9200)
+| Command      : report_utilization -hierarchical -file C:/Users/et029394/AppData/Local/Temp/claude/s/205483859253/scratchpad/w12/syn/step12/two_banks_T2_synth/utilization_hier.rpt
+| Design       : accelerator
+| Device       : xc7z020clg400-1
+| Speed File   : -1
+| Design State : Synthesized
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++------------------------+------------------------+------------+------------+---------+------+------+--------+--------+------------+
+|        Instance        |         Module         | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs | RAMB36 | RAMB18 | DSP Blocks |
++------------------------+------------------------+------------+------------+---------+------+------+--------+--------+------------+
+| accelerator            |                  (top) |      13623 |      10018 |    3332 |  273 | 5062 |     97 |     10 |        185 |
+|   (accelerator)        |                  (top) |        516 |          0 |     516 |    0 |   13 |      0 |      0 |          0 |
+|   array                |         systolic_array |       1204 |        422 |     512 |  270 | 1225 |      0 |      0 |         64 |
+|     weight_wait        | delay__parameterized16 |        174 |        106 |       0 |   68 |  200 |      0 |      0 |          0 |
+|     accumulators       |           accumulators |        512 |          0 |     512 |    0 |  257 |      0 |      0 |          0 |
+|     columns[5].deskew  | delay__parameterized13 |          0 |          0 |       0 |    0 |   64 |      0 |      0 |          0 |
+|     controls           | delay__parameterized17 |        320 |        310 |       0 |   10 |   77 |      0 |      0 |          0 |
+|   controller           |             controller |       2718 |       2718 |       0 |    0 | 1446 |      0 |      0 |          9 |
+|     (controller)       |             controller |       2512 |       2512 |       0 |    0 | 1291 |      0 |      0 |          9 |
+|     writer             |            dram_writer |        206 |        206 |       0 |    0 |  155 |      0 |      0 |          0 |
+|   dw_engine            |              depthwise |        162 |        161 |       0 |    1 |  802 |      0 |      0 |         72 |
+|     (dw_engine)        |              depthwise |        160 |        160 |       0 |    0 |  800 |      0 |      0 |         72 |
+|   dw_feed              |  delay__parameterized1 |        431 |        431 |       0 |    0 |   11 |      0 |      0 |          0 |
+|   dw_param_buffer      |           param_buffer |       1552 |        400 |    1152 |    0 |    0 |      0 |      0 |          0 |
+|   dw_post              |            postprocess |       2292 |       2291 |       0 |    1 |  682 |      0 |      0 |         16 |
+|     (dw_post)          |            postprocess |       2288 |       2288 |       0 |    0 |  680 |      0 |      0 |         16 |
+|   dw_weights           |    ram__parameterized1 |         64 |         64 |       0 |    0 |    1 |      3 |      0 |          0 |
+|     (dw_weights)       |    ram__parameterized1 |         64 |         64 |       0 |    0 |    1 |      0 |      0 |          0 |
+|   fusion_path.fusion   |          fusion_buffer |        101 |        101 |       0 |    0 |    5 |      8 |      0 |          0 |
+|     banks[1].used.bank | ram__parameterized0_15 |         64 |         64 |       0 |    0 |    0 |      4 |      0 |          0 |
+|   lines[0].slot        |    ram__parameterized0 |         64 |         64 |       0 |    0 |    0 |      4 |      0 |          0 |
+|   lines[1].slot        |  ram__parameterized0_0 |        100 |        100 |       0 |    0 |    0 |      4 |      0 |          0 |
+|   lines[2].slot        |  ram__parameterized0_1 |        135 |        135 |       0 |    0 |    0 |      4 |      0 |          0 |
+|   post                 |          postprocess_3 |       2546 |       2545 |       0 |    1 |  874 |      0 |      0 |         24 |
+|     (post)             |          postprocess_3 |       2544 |       2544 |       0 |    0 |  872 |      0 |      0 |         24 |
+|   pw_params            |         param_buffer_4 |       1552 |        400 |    1152 |    0 |    0 |      0 |      0 |          0 |
+|   weights[3].bank      |                  ram_7 |         64 |         64 |       0 |    0 |    0 |      7 |      1 |          0 |
+|   weights[7].bank      |                 ram_11 |         64 |         64 |       0 |    0 |    0 |      7 |      1 |          0 |
+|   weights[9].bank      |                 ram_13 |         64 |         64 |       0 |    0 |    0 |      7 |      1 |          0 |
++------------------------+------------------------+------------+------------+---------+------+------+--------+--------+------------+
+
+

@@ -28,8 +28,8 @@ The main workload is MobileNetV2 and the target device is a Xilinx Zynq-7020 (XC
 | 10 | Fused depthwise→pointwise mode | Depthwise and fusion | Done |
 | 10.5 | Tile height as an RTL parameter | Depthwise and fusion | Done |
 | 11 | Block runs and experiments | Evaluation and report | Done |
-| 12 | Vivado synthesis | Evaluation and report | Next |
-| 13 | Model validation and whole-network study | Evaluation and report | Planned |
+| 12 | Vivado synthesis | Evaluation and report | Done |
+| 13 | Model validation and whole-network study | Evaluation and report | Next |
 | 14 | Report and presentation | Evaluation and report | Planned |
 
 ## Decisions made
@@ -75,6 +75,7 @@ The main workload is MobileNetV2 and the target device is a Xilinx Zynq-7020 (XC
   - *The controller hands the banks over in depthwise jobs:* `fill_done` with the row's last output word, `drain_done` when the write engine has stored the row. The phases of a job never overlap, so a bank is always free when a row starts and full when its store starts: the controller does not wait for the flags, and the cycles of a depthwise job are those of Step 8.
   - *Added in Step 10, fused jobs:* `fill_done` comes with the row's last output word, as in depthwise jobs, and `drain_done` with the array's last read of the row, in its last output group. Why: that is the earliest cycle in which the bank can be written again, so the one-bank design is not held back more than it must be. The depthwise feeder starts a row only while `fill_ready` is high, which makes it wait only in fused jobs with one bank. The array does not check `drain_ready`, because the schedule completes a row before the step that reads it (see "Fused jobs" below); a check in the simulation stops the run if that ever fails.
   - *Changed in Step 10.5:* wherever this section says row, a bank now holds a tile of T rows, handed over with the tile's last word.
+  - *Added in Step 12:* `FUSION_BANKS` = 0 builds an accelerator without the fusion buffer and the fused mode, to measure what fusion costs. The depthwise engine's output goes to the output buffer, as in Step 8, through a multiplexer on its write port; the one on the write engine's read data goes away. The default stays two banks.
 - **Parameter buffers.** Planned for Step 7. Each engine keeps its layer's parameter records in a buffer of its own, one row of 8 records per output group, and reads a whole row at once. The output group number travels with each pixel word through the array's control delay line, like the accumulator entry, and addresses the buffer, so a group's records come out in the same cycle as its sums. The skip word reaches the post-processing unit the same way, from the skip buffer, addressed by the pixel and the output group. The parameter buffers are distributed RAM (LUTRAM), not block RAM. Why: a row is 8 records wide, but a buffer is shallow (40 rows for the 7×7 block's 320 pointwise channels, 120 for its 960 depthwise channels). Block RAM ports are at most 72 bits wide, so the width alone would take at least 6 nearly empty BRAM36 blocks per buffer, whereas LUTRAM holds both buffers in roughly 1,300 LUTs, about 2.5% of the device. LUTRAM is also read combinationally, so the group number that arrives with the sums can address it in the same cycle. The analytical model still counts the records as block RAM, which is conservative.
   - *Changed in Step 7:* the output group and pixel no longer travel through the array's delay line; counters in the controller supply them (see the note at the start of Step 7).
   - *Corrected in Step 7:* the pointwise parameter buffer needs 120 rows, not 40. The 7×7 block's expand layer (160→960) also runs on the array, as a job of its own in both the fused and the unfused job lists, so it needs 960 / 8 = 120 rows as well. This roughly doubles that buffer's LUTs.
@@ -273,6 +274,7 @@ pip install -r requirements.txt
     The late block has 7 rows, so at T = 7 it is a single tile and the second bank is never used.
   - Of 28 bugs planted one at a time in the new RTL, the tests caught 27. The last one, a split memory that does not keep which part a read came from, passed the small layers and the fusion buffer's test, which read the data before the next address arrived. That test now checks the data after it, and catches the bug.
 - **Result: T = 7 is the largest tile height that fits the XC7Z020.** The whole design takes 136.5 of the 140 BRAM36 with two fusion-buffer banks, and meets 100 MHz (see the fifth pass in Step 12). By the same count, T = 8 would need 150. The default stays T = 1 (`TILE_ROWS` = 1); a taller tile is a build option, for the experiments of Step 11.
+  - *Corrected on 2 Jan 2027:* T = 7 fits, but it met 100 MHz only in the post-synthesis estimate. Placed and routed, it misses it by 0.405 ns, about 96 MHz (see the sixth pass in Step 12).
 - **Then:** a synthesis pass, reports in `syn/after_step10_5/` (see Step 12).
 
 ### Phase 4: Evaluation and report
@@ -349,7 +351,30 @@ pip install -r requirements.txt
   - The LUTs added at taller tiles are mostly LUTRAM, for the accumulators and the skip tile. The 6 DSP slices are the controller's products for the tile's word and pixel counts.
   - At T = 7, the worst path is now in the controller, from the state register to the registers of the next tile's counts; the line buffer's path into the first PE follows, 0.01 ns behind.
   - These are post-synthesis estimates. With 3.5 BRAM36 left at T = 7, placement and routing could be tight; T = 4 leaves 27.5.
-- **Done when:** the resource and timing table for both configurations is in `results/`.
+- **Sixth pass, the configurations of the report (2 Jan 2027):** nine builds of the same RTL, in `syn/step12/`, one folder each, named after the banks, the tile height and what was run. Three are also placed and routed (new in this pass), because every earlier figure is a post-synthesis estimate. `syn/synth.tcl` takes the bank count as a third argument and the word `route` as a fourth; `python -m experiments.synthesis` writes the table below to `results/synthesis.csv`.
+  - *Without the fusion hardware* is the build with `FUSION_BANKS` = 0, added for this pass. 242 tests pass, 35 of them on this build: whole blocks unfused and small depthwise layers, bit-exact, with the same bytes and cycles as with a fusion buffer. The tests caught all three bugs planted in its write path.
+
+    | Banks | T | LUTs | of which LUTRAM | Flip-flops | BRAM36 | DSP slices | Slack at 100 MHz |
+    |---|---|---|---|---|---|---|---|
+    | none | 1 | 12,856 | 2,818 | 4,985 | 86 | 184 | +0.653 ns |
+    | none | 4 | 14,851 | 4,274 | 5,072 | 97.5 | 184 | +0.581 ns |
+    | none | 7 | 16,690 | 5,730 | 5,197 | 109.5 | 184 | +0.628 ns |
+    | 1 | 1 | 12,925 | 2,818 | 4,995 | 88 | 185 | +0.576 ns |
+    | 1 | 7 | 16,806 | 5,730 | 5,214 | 123 | 185 | +0.541 ns |
+    | 2 | 1 | 12,994 | 2,818 | 4,998 | 90 | 185 | +0.576 ns |
+    | 2 | 2 | 13,623 | 3,332 | 5,062 | 102 | 185 | +0.516 ns |
+    | 2 | 4 | 14,990 | 4,274 | 5,090 | 112.5 | 185 | +0.508 ns |
+    | 2 | 7 | 16,874 | 5,730 | 5,217 | 136.5 | 185 | +0.361 ns |
+    | **2, routed** | **1** | 12,551 | 2,818 | 5,001 | 90 | 185 | **+0.232 ns** |
+    | **2, routed** | **4** | 14,519 | 4,274 | 5,109 | 112.5 | 185 | **+0.107 ns** |
+    | **2, routed** | **7** | 16,424 | 5,730 | 5,233 | 136.5 | 185 | **−0.405 ns** |
+
+  - *The cost of fusion* with two banks is the fusion buffer's memory and little else: +138 LUTs, +13 flip-flops, +4 BRAM36 and +1 DSP slice at T = 1, and +184 LUTs, +20 flip-flops, +27 BRAM36 and +1 DSP slice at T = 7. This is the difference to the same accelerator without the fused mode, which keeps the depthwise engine's own post-processing unit (about 2,300 LUTs and 16 DSP slices), parameter buffer (about 1,550 LUTs) and weight memory (3 BRAM36). An accelerator designed only for unfused jobs could share these between the engines, at the cost of some multiplexers.
+  - *Placed and routed, T = 1 and T = 4 meet 100 MHz* (about 102 and 101 MHz) *and T = 7 does not* (about 96 MHz). At T = 7, 28 of 70,098 endpoints fail; the ten worst paths run from a fusion-buffer bank, through the multiplexers of the split memory, the bank and the array's input, into the first PE. All three designs are fully routed and meet the hold times.
+  - *So T = 4 is the tallest measured tile that fits and runs at 100 MHz.* Each at its own clock (100 and 96.1 MHz), T = 7 is slower than T = 4 on the early block's fused pair (2.67 against 2.57 ms), the same on the middle one (1.08 ms) and 6% faster on the late one (3.44 against 3.66 ms), for 24 BRAM36 more.
+  - The BRAM36 of all nine builds equal the count that Step 11 used (`bram36` in `experiments/runs.py`), so its figures stand.
+  - Place and route is out of context: the ports have no pins, and the paths to and from them are not timed.
+- **Done when:** the resource and timing table for both configurations is in `results/`. Done on 2 Jan 2027, see the sixth pass.
 
 #### Step 13. Model validation and whole-network study
 

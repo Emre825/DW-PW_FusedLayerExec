@@ -25,6 +25,8 @@
 //   fusion buffer  FUSION_BANKS banks of T rows of    the early block, 56 pixels x 144 channels;
 //                  ROW_WORDS words, block RAM         written by the depthwise engine's unit, read
 //                                                     by the array (fused) or the write engine
+// With FUSION_BANKS = 0 there is no fusion buffer, and no fused mode: both engines' units write the output
+// tile, as a job then runs only one of them.
 module accelerator #(
     parameter int TILE_ROWS = 1,          // output rows of a tile
     parameter int PIXELS = 56,
@@ -33,7 +35,7 @@ module accelerator #(
     parameter int ROW_WORDS = 1024,       // 8,192 bytes
     parameter int SKIP_WORDS = 168,       // 1,344 bytes
     parameter int PARAM_ROWS = 120,
-    parameter int FUSION_BANKS = 2        // 1 or 2
+    parameter int FUSION_BANKS = 2        // 1 or 2, or 0 for an accelerator without the fused mode
 ) (
     input logic clk,
     input logic rst,
@@ -89,7 +91,8 @@ module accelerator #(
 
     controller #(
         .TILE_ROWS(TILE_ROWS), .PIXELS(PIXELS), .WEIGHT_WORDS(WEIGHT_WORDS), .DW_WEIGHT_WORDS(DW_WEIGHT_WORDS),
-        .ROW_WORDS(ROW_WORDS), .SKIP_WORDS(SKIP_WORDS), .PARAM_ROWS(PARAM_ROWS)
+        .ROW_WORDS(ROW_WORDS), .SKIP_WORDS(SKIP_WORDS), .PARAM_ROWS(PARAM_ROWS),
+        .FUSION_BANKS(FUSION_BANKS)
     ) controller (.*);
 
     // Block RAM buffers. The read responses are written at their index in the transfer.
@@ -130,9 +133,13 @@ module accelerator #(
             .raddr(line_raddr[s]), .rdata(line_rdata[s]));
     end
 
-    // Output tile, of the array
+    // Output tile, of the array; without a fusion buffer, of the depthwise engine too
+    logic output_we;
+    logic [TILE_BITS-1:0] output_at;
+    logic [63:0] output_wdata;
+
     ram #(.WIDTH(64), .DEPTH(TILE_WORDS)) outputs (
-        .clk, .we(post_valid), .waddr(output_waddr), .wdata(post_data),
+        .clk, .we(output_we), .waddr(output_at), .wdata(output_wdata),
         .raddr(output_raddr), .rdata(output_rdata));
 
     // Fusion buffer: the depthwise engine's output tiles, read by the array in a fused job and by the
@@ -140,10 +147,28 @@ module accelerator #(
     // controller's schedule, a tile is always complete when its reads start.
     logic drain_ready;
 
-    fusion_buffer #(.BANKS(FUSION_BANKS), .WORDS(TILE_WORDS)) fusion (
-        .clk, .rst,
-        .fill_ready, .we(dw_post_valid), .waddr(fusion_waddr), .wdata(dw_post_data), .fill_done(fusion_fill_done),
-        .drain_ready, .raddr(fusion_raddr), .rdata(fusion_rdata), .drain_done(fusion_drain_done));
+    if (FUSION_BANKS != 0) begin : fusion_path
+        assign output_we = post_valid;
+        assign output_at = output_waddr;
+        assign output_wdata = post_data;
+
+        fusion_buffer #(.BANKS(FUSION_BANKS), .WORDS(TILE_WORDS)) fusion (
+            .clk, .rst,
+            .fill_ready, .we(dw_post_valid), .waddr(fusion_waddr), .wdata(dw_post_data), .fill_done(fusion_fill_done),
+            .drain_ready, .raddr(fusion_raddr), .rdata(fusion_rdata), .drain_done(fusion_drain_done));
+    end else begin : no_fusion_path
+        assign output_we = post_valid || dw_post_valid;
+        assign output_at = dw_post_valid ? fusion_waddr : output_waddr;
+        assign output_wdata = dw_post_valid ? dw_post_data : post_data;
+        assign fusion_rdata = output_rdata;
+        assign fill_ready = 1'b1;
+        assign drain_ready = 1'b1;
+
+        /* verilator lint_off UNUSEDSIGNAL */
+        logic unused;
+        assign unused = &{fusion_fill_done, fusion_drain_done, fusion_raddr};
+        /* verilator lint_on UNUSEDSIGNAL */
+    end
 
 `ifndef SYNTHESIS
     always_ff @(posedge clk)

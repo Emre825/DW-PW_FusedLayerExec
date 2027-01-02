@@ -61,6 +61,9 @@
 // The array never waits: a step ends when both engines have finished, so the tile that the array
 // reads was complete before its step started.
 //
+// With FUSION_BANKS = 0 there is no fusion buffer and there are no fused jobs: the depthwise engine's
+// output goes to the output buffer, at the address fusion_waddr.
+//
 // Cycles from the cycle after the fifth descriptor word to the last cycle of busy, if the memory
 // never stalls and answers each read L cycles after it:
 //   pointwise  (G_in * G_out * 8 + L) + (cout + L)
@@ -88,6 +91,7 @@ module controller #(
     parameter int ROW_WORDS = 1024,      // the largest row of an input, intermediate or output tensor
     parameter int SKIP_WORDS = 168,      // the largest row of a skip tensor
     parameter int PARAM_ROWS = 120,      // parameter buffers: one row of 8 records per output group
+    parameter int FUSION_BANKS = 2,      // 0 leaves out the fused mode
     localparam int SLOT_ROWS = (TILE_ROWS + 4) / 3,  // rows of a line buffer slot: (TILE_ROWS + 2) / 3, rounded up
     localparam int PIXEL_BITS = $clog2(TILE_ROWS * PIXELS),
     localparam int WEIGHT_BITS = $clog2(WEIGHT_WORDS),
@@ -211,7 +215,7 @@ module controller #(
     logic [15:0] next_w_out;
 
     assign dw = job.mode != 8'(PW);
-    assign pw = job.mode != 8'(DW);
+    assign pw = FUSION_BANKS == 0 ? !dw : job.mode != 8'(DW);  // without fused jobs, never both
     assign fused = dw && pw;
     assign halved = dw && job.stride == 8'd2;
     assign g_in = job.cin[10:3];
@@ -674,7 +678,7 @@ module controller #(
         unique case (job.mode)
             8'(PW): fits = channels_fit && pw_fits && job.stride == 8'd1;
             8'(DW): fits = channels_fit && dw_fits && job.cin == job.cout && !residual;
-            8'(FUSED): fits = channels_fit && dw_fits && pw_fits;
+            8'(FUSED): fits = channels_fit && dw_fits && pw_fits && FUSION_BANKS != 0;
             default: fits = 1'b0;
         endcase
 

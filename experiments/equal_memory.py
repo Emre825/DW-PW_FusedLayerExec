@@ -4,9 +4,10 @@
 
 Each fused design (two banks) is compared with the unfused design of the tallest measured tile that
 takes no more block RAM. An unfused-only accelerator needs no fusion buffer, as its depthwise rows can
-go through the output buffer (as in Step 8, at the same cycles), so its BRAM36 are counted without one.
-No design is simulated for this: bytes and cycles are the measured ones of results/blocks.csv, for the
-depthwise->pointwise pair. The designs without a fusion buffer have not been synthesized.
+go through the output buffer (FUSION_BANKS = 0), so its BRAM36 are counted without one; Step 12 synthesized
+it at T = 1, 4 and 7. No design is simulated for this: bytes and cycles are the measured ones of
+results/blocks.csv, for the depthwise->pointwise pair, and the tests check that an accelerator without a
+fusion buffer has the same ones.
 """
 import csv
 

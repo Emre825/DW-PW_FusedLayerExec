@@ -1,0 +1,55 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
+| Date         : Sat Jan  2 13:30:18 2027
+| Host         : EMRE-PC running 64-bit major release  (build 9200)
+| Command      : report_utilization -hierarchical -file C:/Users/et029394/AppData/Local/Temp/claude/s/205483859253/scratchpad/w12/syn/step12/two_banks_T4_synth_place_route/routed_utilization_hier.rpt
+| Design       : accelerator
+| Device       : xc7z020clg400-1
+| Speed File   : -1
+| Design State : Routed
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++------------------------+------------------------+------------+------------+---------+------+------+--------+--------+------------+
+|        Instance        |         Module         | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs | RAMB36 | RAMB18 | DSP Blocks |
++------------------------+------------------------+------------+------------+---------+------+------+--------+--------+------------+
+| accelerator            |                  (top) |      14519 |      10067 |    4274 |  178 | 5109 |    106 |     13 |        185 |
+|   (accelerator)        |                  (top) |        946 |          0 |     946 |    0 |   13 |      0 |      0 |          0 |
+|   array                |         systolic_array |       1852 |        653 |    1024 |  175 | 1220 |      0 |      0 |         64 |
+|     weight_wait        | delay__parameterized16 |        174 |        106 |       0 |   68 |  200 |      0 |      0 |          0 |
+|     accumulators       |           accumulators |       1280 |        256 |    1024 |    0 |  257 |      0 |      0 |          0 |
+|     columns[5].deskew  | delay__parameterized13 |          0 |          0 |       0 |    0 |   64 |      0 |      0 |          0 |
+|     controls           | delay__parameterized17 |        300 |        289 |       0 |   11 |   72 |      0 |      0 |          0 |
+|   controller           |             controller |       2721 |       2721 |       0 |    0 | 1495 |      0 |      0 |          9 |
+|     (controller)       |             controller |       2518 |       2518 |       0 |    0 | 1338 |      0 |      0 |          9 |
+|     writer             |            dram_writer |        204 |        204 |       0 |    0 |  157 |      0 |      0 |          0 |
+|   dw_engine            |              depthwise |        162 |        161 |       0 |    1 |  802 |      0 |      0 |         72 |
+|     (dw_engine)        |              depthwise |        160 |        160 |       0 |    0 |  800 |      0 |      0 |         72 |
+|   dw_feed              |  delay__parameterized1 |        350 |        350 |       0 |    0 |   11 |      0 |      0 |          0 |
+|   dw_param_buffer      |           param_buffer |       1496 |        344 |    1152 |    0 |    0 |      0 |      0 |          0 |
+|   dw_post              |            postprocess |       2291 |       2290 |       0 |    1 |  682 |      0 |      0 |         16 |
+|     (dw_post)          |            postprocess |       2288 |       2288 |       0 |    0 |  680 |      0 |      0 |         16 |
+|   fusion_path.fusion   |          fusion_buffer |        105 |        105 |       0 |    0 |    5 |     14 |      2 |          0 |
+|     banks[1].used.bank |                 ram_15 |         64 |         64 |       0 |    0 |    0 |      7 |      1 |          0 |
+|   lines[0].slot        |    ram__parameterized0 |         64 |         64 |       0 |    0 |    0 |      4 |      0 |          0 |
+|   lines[1].slot        |  ram__parameterized0_0 |        100 |        100 |       0 |    0 |    0 |      4 |      0 |          0 |
+|   lines[2].slot        |  ram__parameterized0_1 |        135 |        135 |       0 |    0 |    0 |      4 |      0 |          0 |
+|   post                 |          postprocess_2 |       2546 |       2545 |       0 |    1 |  874 |      0 |      0 |         24 |
+|     (post)             |          postprocess_2 |       2544 |       2544 |       0 |    0 |  872 |      0 |      0 |         24 |
+|   pw_params            |         param_buffer_3 |       1494 |        342 |    1152 |    0 |    0 |      0 |      0 |          0 |
+|   weights[3].bank      |                  ram_7 |         71 |         71 |       0 |    0 |    0 |      7 |      1 |          0 |
+|   weights[7].bank      |                 ram_11 |         72 |         72 |       0 |    0 |    0 |      7 |      1 |          0 |
+|   weights[9].bank      |                 ram_13 |         71 |         71 |       0 |    0 |    0 |      7 |      1 |          0 |
++------------------------+------------------------+------------+------------+---------+------+------+--------+--------+------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+

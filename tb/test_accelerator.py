@@ -16,7 +16,8 @@ model, whose images `python -m sw.fusion` writes to build/. The three blocks of 
 have stride-1 depthwise layers; two other blocks of the test model give stride-2 ones.
 
 The accelerator is built for each tile height of TILES. The images and the jobs do not depend on it,
-and neither do the outputs and the traffic; only the cycles do.
+and neither do the outputs and the traffic; only the cycles do. Without a fusion buffer (0 banks), it runs
+the unfused jobs, in the same cycles.
 """
 import json
 import os
@@ -194,7 +195,8 @@ def check_counts(results: list[dict[str, int]], traffic: list[Traffic], cycles: 
 
 
 def check_block(folder: Path, net, plan, channels: tuple[int, int, int], tmp_path: Path,
-                tile: int, layers: tuple[int, ...] = (0, 2), back_to_back: bool = False, stall: int = 0) -> None:
+                tile: int, layers: tuple[int, ...] = (0, 2), back_to_back: bool = False, stall: int = 0,
+                banks: int = 2) -> None:
     """Run the jobs of the block's `layers` (0 expand, 1 depthwise, 2 project) from the unfused job
     list that sw.fusion wrote to `folder`. The DRAM holds the block's weights, parameters and input,
     and the input of every layer that no earlier job of the run writes."""
@@ -203,7 +205,7 @@ def check_block(folder: Path, net, plan, channels: tuple[int, int, int], tmp_pat
     assert [unpack(job).mode for job in jobs] == [PW, DW, PW]
     jobs = [jobs[i] for i in layers]
     loaded = ["weights", "params", "input"] + [FILES[i] for i in layers if i > 0 and i - 1 not in layers]
-    results, memory = run(tmp_path, [folder / f"{f}.hex" for f in loaded], jobs, back_to_back, stall, tile=tile)
+    results, memory = run(tmp_path, [folder / f"{f}.hex" for f in loaded], jobs, back_to_back, stall, banks, tile)
     for i in layers:
         check_output(memory, *read_hex(folder / f"{FILES[i + 1]}.hex"), FILES[i + 1])
 
@@ -333,13 +335,13 @@ def random_depthwise(rng, c: int, stride: int) -> QLayer:
 
 
 @pytest.mark.parametrize("tile", SMALL_TILES)
-@pytest.mark.parametrize("banks", (1, 2))
+@pytest.mark.parametrize("banks", (0, 1, 2))
 def test_small_depthwise(tmp_path, banks, tile):
     """Depthwise layers of one or two channel groups on small images, at both strides: odd and
     even sizes, so that the padding column and row at the right and bottom come and go, and images
     of a single row or column; and taller images, of several tiles at every tile height, whose
     last tile is full, shorter, or a single row that loads no input. With each bank count of the
-    fusion buffer, which every output row goes through."""
+    fusion buffer, which every output row goes through, and without one."""
     rng = np.random.default_rng(1)
     images, outputs, jobs, traffic = [], [], [], []
     end = 0
@@ -426,6 +428,17 @@ def test_unfused_block_with_stalls(model, plan, blocks, label, tile, tmp_path):
     it, and the traffic is that of the unfused plan for the block."""
     check_block(blocks[label], model[0], plan, BLOCKS[label], tmp_path, tile, layers=(0, 1, 2), back_to_back=True,
                 stall=STALL)
+
+
+@pytest.mark.parametrize("tile", TILES)
+@pytest.mark.parametrize("stall", (0, STALL))
+@pytest.mark.parametrize("label", BLOCKS | STRIDE_2)
+def test_block_without_fusion_buffer(model, plan, blocks, label, stall, tile, tmp_path):
+    """A whole block of the test model unfused, on the accelerator built without a fusion buffer: one job
+    at a time, or back to back with stalls. The outputs, the traffic and the cycles are those of the
+    accelerator with one."""
+    check_block(blocks[label], model[0], plan, (BLOCKS | STRIDE_2)[label], tmp_path, tile, layers=(0, 1, 2),
+                back_to_back=stall > 0, stall=stall, banks=0)
 
 
 @pytest.mark.parametrize("tile", SMALL_TILES)

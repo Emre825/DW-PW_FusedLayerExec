@@ -103,8 +103,8 @@ def load_cycles(block: str) -> int:
 
 def bram36(tile: int, banks: int) -> float:
     """Block RAM of the accelerator, counted from the depths of its memories, split as rtl/ram.sv
-    splits them; `banks` = 0 leaves the fusion buffer out. The count equals the synthesis of T = 1, 4
-    and 7 with two banks: 90, 112.5 and 136.5 (ROADMAP.md, Step 12)."""
+    splits them; `banks` = 0 leaves the fusion buffer out. The count equals the synthesis of all nine
+    configurations of Step 12 (results/synthesis.csv)."""
     def memory(words: int) -> float:  # 64 bits wide
         blocks = 0.0
         for size, cost in ((8192, 15), (4096, 7.5), (2048, 4), (1024, 2)):
